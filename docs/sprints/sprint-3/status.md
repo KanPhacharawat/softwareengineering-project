@@ -1,6 +1,6 @@
 # Sprint 3 status, readiness review and plan to 13 December
 
-Version 1.0, 2026-11-29 (S3-05 #110, D2 Part C and Part E). Status at the D2 checkpoint, release candidate
+Version 1.1, 2026-11-29 (S3-06 #111: D3-10 row). Version 1.0, 2026-11-29 (S3-05 #110, D2 Part C and Part E). Status at the D2 checkpoint, release candidate
 `v0.3.0-rc.1`. Sources: Sprint 3 contracts in this folder, merged PRs #112 to #120, the RC regression
 ([../../evidence/release-v0.3.0-rc.1/regression.txt](../../evidence/release-v0.3.0-rc.1/regression.txt)) and the RC
 release notes with post-deploy checks r01..r16
@@ -45,6 +45,7 @@ Same words as the traceability matrix ([../../traceability.md](../../traceabilit
 | D3-06 Deploy smoke test skips login | **Open (debt).** `deploy/smoke_test.py` checks `/api/health`, `/api/ready`, `/`; login is skipped because `SMOKE_EMAIL` / `SMOKE_PASSWORD` are not set in the `demo` environment | Add both values to the GitHub `demo` environment (password as a secret, never in Git) so the next deploy also checks login | Kan (repository settings); 30 Nov 2026 |
 | D3-07 Lab 7 debt D-1 (UI repeats the deadline check) | **Open (debt, no data risk).** Server decides (422); `milestone-page.tsx` still compares `now` with `editableUntil` to hide the form | Return a server-computed `canEdit` in `GET /api/milestones/:id` and use it in the UI; existing E2E stays green | Kan; 12 Dec 2026 (drop if time is short, no AC depends on it) |
 | D3-07 Lab 7 debt D-4 (`npm audit` high findings in Prisma CLI) | **Accepted debt.** Build and migrate tooling only, not in the request path | Re-check at the Prisma 7 upgrade; no action before 13 Dec | James; review 12 Dec 2026 |
+| D3-10 Dependency audit (`vitest` critical, `@vitest/mocker` moderate; dev-only) | **Open (found 29 Nov in the D2 report check).** Runtime audit (`--omit=dev`) unchanged: only D-4 | Update Vitest to the patched 4.1.x; server suite must stay green | Kan; final candidate 12 Dec 2026 |
 
 All Sprint 1 and Sprint 2 features stay **Accepted** (v0.1.0, v0.2.0) and their tests passed again on `ab469db`
 (see [traceability](../../traceability.md#per-ac-status)). No required Sprint 3 feature was moved or dropped.
@@ -96,7 +97,7 @@ of feature work; the remaining items are measurement, debt and final verificatio
 | 30 Nov | Secret scan red run on a scratch branch (never merged, deleted after) | AC-66, TEST-SEC-01 | Kan | red run link + green PR run link in `docs/evidence/F-11/` |
 | 30 Nov | Smoke login values in the `demo` environment | D3-06 | Kan | next deploy summary shows login PASS |
 | 1 to 11 Dec | Final examination period: no feature work, only fixes for defects found above | D3-01 | Kan | fix PR (if needed) reviewed by James |
-| 12 Dec | Debt D-1 `canEdit` from the API (optional) | Lab 7 D-1 | Kan | E2E green, PR reviewed |
+| 12 Dec | Debt D-1 `canEdit` from the API (optional); Vitest update | Lab 7 D-1, D3-10 | Kan | E2E green, PR reviewed |
 | 12 Dec | Final candidate: release branch, version `1.0.0`, release PR `staging` → `main`, Cloud SQL backup, deploy | F-11, all | Kan (release), James (backup, review) | deploy run green, revision recorded |
 | 12 Dec | Final regression on the final commit | AC-67, TEST-REG-01 | Kan | `docs/evidence/release-v1.0.0/regression.txt`: 0 failed, skipped listed; journeys TEST-E2E-01/02, 06/07, 08, 09/10 pass |
 | 12 Dec | UAT re-tests on the deployed final candidate: UAT-01..UAT-06, plus board and report cases | UAT, F-09, F-10 | James | each case PASS or a new register row |
