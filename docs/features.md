@@ -1,6 +1,6 @@
 # Feature Inventory
 
-Version 1.1, 2026-11-26 (Sprint 2: Status column, F-06 parts 1 to 4, change-log rows, S2-09 #75). Version 1.0, 2026-11-05. Requirement IDs refer to [srs.md](srs.md).
+Version 1.2, 2026-11-29 (D2 baseline, S3-05 #110: F-09, F-10, F-11 status from release candidate `v0.3.0-rc.1`, change-log rows). Version 1.1, 2026-11-26 (Sprint 2: Status column, F-06 parts 1 to 4, change-log rows, S2-09 #75). Version 1.0, 2026-11-05. Requirement IDs refer to [srs.md](srs.md).
 
 | ID | Feature | Description | Requirements | Depends on | Sprint | Status |
 |---|---|---|---|---|---|---|
@@ -13,9 +13,9 @@ Version 1.1, 2026-11-26 (Sprint 2: Status column, F-06 parts 1 to 4, change-log 
 | F-06 | Revision and history | Part 1: original submitter kept (`createdBy`, #55). Part 2: revision request with reason and revision due date. Part 3: resubmission as a new version. Part 4: version history with feedback and revision request per version, and the submission grade (with the graded version). | FR-11, FR-12, FR-13, BR-07, BR-08, BR-10, BR-11 | F-05 | 2 | Accepted v0.2.0 |
 | F-07 | Milestone management | Edit milestone details and due date; close a milestone. | FR-14, BR-13 | F-03 | 2 | Accepted v0.2.0 |
 | F-08 | Grading | Supervisor grades a submission with feedback; team views grades. | FR-15, FR-16, BR-12 | F-05 | 2 | Accepted v0.2.0 |
-| F-09 | Team progress board | Board of the team's milestones by status (open, submitted, feedback given, revision requested, missed). | FR-17, FR-19 | F-06, F-07, F-08 | 3 | Planned Sprint 3 |
-| F-10 | Supervisor summary report | Summary across assigned teams: late/missing submissions, feedback pending, grade overview. | FR-18 | F-06, F-07, F-08 | 3 | Planned Sprint 3 |
-| F-11 | Product hardening | Performance target, consistent loading/empty/error states, failure handling and regression suite. | NFR-06, NFR-07 | all | 3 | Planned Sprint 3 |
+| F-09 | Team progress board | Read-only board of the team's milestones in five status columns (open, submitted, revision requested, feedback given, missed) with a progress summary (counts, closed, graded, average score); same view for team students and the assigned supervisor (contract v0.2, #103). | FR-17, FR-19 | F-06, F-07, F-08 | 3 | Accepted v0.3.0-rc.1 (#106, PR #115; AC-53..AC-57) |
+| F-10 | Supervisor summary report | Supervisor-only summary across assigned teams: per-team submitted, late, missing, feedback pending, revision requested, closed, graded, average score, and a weighted overall row (contract v0.2, #104). | FR-18 | F-06, F-07, F-08, F-09 | 3 | Accepted v0.3.0-rc.1 (#107, PR #116; AC-58..AC-62) |
+| F-11 | Product hardening | Performance target (load-test script), consistent loading/empty/error states, failure handling (**Try again**, generic 500), CI secret scan and final regression suite (contract v0.2, #105). | NFR-06, NFR-07, NFR-08 | all | 3 | In progress (#108, PR #117): AC-64, AC-65 Accepted v0.3.0-rc.1; AC-63 Implemented, not measured; AC-66 Tested in part; AC-67 Planned (12 Dec) |
 | R-01 | Persistence and delivery readiness | System responsibility: established by F-00 locally; Docker/CI/GCP added in Lab 5. | NFR-05, NFR-08 | F-00 | 1 (local), 2 (Lab 5 deploy) | Accepted v0.1.0 (Docker, CI and Cloud Run added in Lab 5, `a11fdc0`) |
 
 ## Change log
@@ -30,3 +30,5 @@ Version 1.1, 2026-11-26 (Sprint 2: Status column, F-06 parts 1 to 4, change-log 
 | 2026-11-23 | TEST-27 (teammate edit after feedback) ported from `lab6-exercise` to `staging` | Lab 6 controlled defect UF-EX-01 must stay covered (S2-06 #72, PR #65) | Team (PR #65 review) |
 | 2026-11-25 | F-03 status and F-04 window changed by BR-06 v2 (24 h grace) | Lab 7 CR-01 (#82, PR #90) | Team (PR #90) |
 | 2026-11-26 | F-06, F-07, F-08 released | Release v0.2.0 (`4b4b7e0`, #74) | Team (PR #96) |
+| 2026-11-27 | F-09, F-10, F-11 contracts v0.2; F-10 now also depends on F-09 (reuses its summary rules); F-11 adds NFR-08 (CI secret scan) | Sprint 3 contracts (#103 PR #112, #104 PR #113, #105 PR #114) | Team (PR reviews) |
+| 2026-11-28 | F-09, F-10 and F-11 (part) in release candidate | v0.3.0-rc.1 (`8fd20e5`, #109) deployed as `cpms-00008-wlm` | Team (PRs #118, #119) |
