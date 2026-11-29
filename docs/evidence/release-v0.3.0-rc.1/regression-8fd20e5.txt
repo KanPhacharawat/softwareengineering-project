@@ -1,0 +1,316 @@
+# Regression on tag v0.3.0-rc.1 = main 8fd20e5acb8fdf3a4f7dee3532d5477e9e25658d, 2026-11-29T08:09:06Z
+# env: Node v22.23.5, psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1), Linux container, fresh npm ci
+
+$ npm ci
+
+added 318 packages in 10s
+
+$ npm run typecheck
+
+> cpms@0.3.0-rc.1 typecheck
+> npm run typecheck -w server && npm run typecheck -w web
+
+
+> @cpms/server@0.3.0-rc.1 typecheck
+> tsc --noEmit
+
+
+> @cpms/web@0.3.0-rc.1 typecheck
+> tsc -b
+
+exit=0
+
+$ npm run build
+> cpms@0.3.0-rc.1 build
+> npm run build -w server && npm run build -w web
+> @cpms/server@0.3.0-rc.1 build
+> prisma generate && tsc -p tsconfig.build.json
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+✔ Generated Prisma Client (v6.19.3) to ./../node_modules/@prisma/client in 118ms
+Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+Tip: Want to turn off tips and other hints? https://pris.ly/tip-4-nohints
+> @cpms/web@0.3.0-rc.1 build
+> tsc -b && vite build
+vite v8.3.6 building client environment for production...
+transforming...
+✓ 2164 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.73 kB │ gzip:   0.40 kB
+dist/assets/index-57EBfjpU.css   37.20 kB │ gzip:   7.41 kB
+dist/assets/index-Dxvo6Gi1.js   359.51 kB │ gzip: 107.54 kB
+✓ built in 302ms
+exit=0
+
+$ npm test
+
+> cpms@0.3.0-rc.1 test
+> npm test -w server
+
+
+> @cpms/server@0.3.0-rc.1 test
+> vitest run
+
+
+ RUN  v4.0.18 /home/user/rc/server
+
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "cpms_test", schema "public" at "localhost:5433"
+
+9 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+ ✓ tests/submissions.test.ts (16 tests) 1519ms
+ ✓ tests/milestone-management.test.ts (9 tests) 1932ms
+ ✓ tests/report.test.ts (8 tests) 2724ms
+     ✓ TEST-63 computes weighted overall average, handles empty Beta, and handles supervisor with 0 teams  401ms
+ ✓ tests/grading.test.ts (8 tests) 2355ms
+ ✓ tests/feedback.test.ts (12 tests) 1619ms
+ ✓ tests/late-grace.test.ts (8 tests) 1851ms
+ ✓ tests/board.test.ts (8 tests) 2588ms
+ ✓ tests/resubmission.test.ts (10 tests) 1964ms
+ ✓ tests/revision-request.test.ts (9 tests) 1587ms
+ ✓ tests/milestones.test.ts (11 tests) 761ms
+ ✓ tests/regression-sprint-2.test.ts (1 test) 1910ms
+ ✓ tests/auth.test.ts (14 tests) 4565ms
+     ✓ returns the user without passwordHash, sets an httpOnly session cookie, and /me returns the same user  421ms
+     ✓ unknown email gives the same 401 response as a wrong password  588ms
+     ✓ returns 204, clears the cookie, and the old cookie is rejected afterwards  307ms
+     ✓ deletes the session row from the database  315ms
+     ✓ every passwordHash is bcrypt with cost >= 10 and is not the plain password  2368ms
+ ✓ tests/teams.test.ts (13 tests) 1236ms
+ ✓ tests/history.test.ts (2 tests) 1882ms
+ ✓ tests/authorization.test.ts (9 tests) 61ms
+ ✓ tests/health.test.ts (6 tests) 87ms
+ ✓ tests/seed.test.ts (4 tests) 735ms
+     ✓ keeps app data and does not duplicate demo rows when run again without reset  653ms
+ ✓ tests/errors.test.ts (1 test) 54ms
+
+ Test Files  18 passed (18)
+      Tests  149 passed (149)
+   Start at  08:09:28
+   Duration  36.17s (transform 438ms, setup 242ms, import 3.29s, tests 29.43s, environment 2ms)
+
+exit=0
+
+$ cd server && npm run db:deploy && npm run db:seed   (fresh dev DB for E2E)
+      
+All migrations have been successfully applied.
+
+🌱  The seed command has been executed.
+
+$ cd web && npx playwright test --trace off
+
+Running 29 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/auth.spec.ts:4:1 › TEST-E2E-02 unauthenticated visit redirects to /login; after logout / redirects to /login again (1.6s)
+  ✓   2 [chromium] › e2e/auth.spec.ts:25:1 › wrong password shows the error banner and stays on /login (1.2s)
+  ✓   3 [chromium] › e2e/auth.spec.ts:35:1 › empty fields show field errors under each input (380ms)
+  ✓   4 [chromium] › e2e/auth.spec.ts:42:1 › a logged-in user who opens /login is sent to / (1.3s)
+  ✓   5 [chromium] › e2e/feedback.spec.ts:20:1 › TEST-E2E-01 (AC-21) supervisor leaves feedback, student sees feedback card and locked notice (5.4s)
+  ✓   6 [chromium] › e2e/grading.spec.ts:26:1 › TEST-E2E-05 (AC-48) supervisor records and edits grade; student sees grade and Not graded yet on ungraded work (5.8s)
+  ✓   7 [chromium] › e2e/late-grace.spec.ts:20:1 › TEST-E2E-08 (AC-50, AC-51) student submits inside the grace window; student and supervisor see Late (3.1s)
+  ✓   8 [chromium] › e2e/milestone-closed.spec.ts:20:1 › TEST-E2E-07 closed milestone: student sees Closed and no form; direct API submit -> 409 MILESTONE_CLOSED (3.0s)
+  ✓   9 [chromium] › e2e/milestone-management.spec.ts:26:1 › TEST-E2E-04 (AC-41) supervisor edits and closes milestone; team page and student view show Closed and no form (2.9s)
+  ✓  10 [chromium] › e2e/milestones.spec.ts:19:1 › shows empty state "No milestones yet" when a team has no milestones (1.5s)
+  ✓  11 [chromium] › e2e/milestones.spec.ts:25:1 › a student sees the milestones table but does NOT see the "New milestone" form (1.4s)
+  ✓  12 [chromium] › e2e/milestones.spec.ts:33:1 › a supervisor sees the "New milestone" form and can create a milestone (1.6s)
+  ✓  13 [chromium] › e2e/milestones.spec.ts:55:1 › validation errors appear under form inputs when submitting invalid milestone (1.5s)
+  ✓  14 [chromium] › e2e/progress-board.spec.ts:26:1 › TEST-E2E-09 (AC-57) student and supervisor use the progress board; empty and error states (5.8s)
+  ✓  15 [chromium] › e2e/revision-history.spec.ts:29:1 › TEST-E2E-03 (AC-34) supervisor requests a revision, student resubmits, both see History (10.0s)
+  ✓  16 [chromium] › e2e/screen-states.spec.ts:40:1 › TEST-67 (AC-64) every data screen shows loading, empty and error states (6.6s)
+  ✓  17 [chromium] › e2e/screen-states.spec.ts:116:1 › TEST-68 (AC-64) server field errors show under each input and are linked with aria-describedby (4.9s)
+  ✓  18 [chromium] › e2e/screen-states.spec.ts:193:1 › TEST-70 (AC-65) Try again reloads after a 500; a 404 shows no Try again (2.0s)
+  ✓  19 [chromium] › e2e/smoke.spec.ts:4:1 › login page loads and the API health check answers through the proxy (327ms)
+  ✓  20 [chromium] › e2e/sprint-2-journey.spec.ts:28:1 › TEST-E2E-06 create -> submit -> feedback -> revision -> resubmit -> feedback -> grade; student sees grade and history (8.7s)
+  ✓  21 [chromium] › e2e/submissions.spec.ts:24:1 › student submits to an open milestone, sees the saved submission card, and can edit it (3.5s)
+  ✓  22 [chromium] › e2e/submissions.spec.ts:65:1 › supervisor sees submission read-only without edit button or submission form (4.4s)
+  ✓  23 [chromium] › e2e/submissions.spec.ts:105:1 › validation errors appear under form inputs and prevent submission on invalid data (2.5s)
+  ✓  24 [chromium] › e2e/supervisor-report.spec.ts:25:1 › TEST-E2E-10 (AC-62) supervisor views summary report; student gets 403; empty and error states (4.8s)
+  ✓  25 [chromium] › e2e/teams.spec.ts:14:1 › a student sees only their own team with supervisor and members (733ms)
+  ✓  26 [chromium] › e2e/teams.spec.ts:27:1 › a supervisor sees every assigned team and nothing else (1.2s)
+  ✓  27 [chromium] › e2e/teams.spec.ts:37:1 › opening a team card shows the team page with its members (1.4s)
+  ✓  28 [chromium] › e2e/teams.spec.ts:46:1 › a student opening another team's page sees the not-found state (871ms)
+  ✓  29 [chromium] › e2e/teams.spec.ts:53:1 › a user with no teams sees the empty state (1.2s)
+
+  29 passed (1.5m)
+exit=0
+
+## Same commit, server suite again with the verbose reporter (every test name), 2026-11-29T08:12:24Z
+$ cd server && npx vitest run --reporter=verbose
+
+ RUN  v4.0.18 /home/user/rc/server
+
+
+Environment variables loaded from .env
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "cpms_test", schema "public" at "localhost:5433"
+
+9 migrations found in prisma/migrations
+
+
+No pending migrations to apply.
+ ✓ tests/auth.test.ts > TEST-01 (AC-01) login with correct credentials > returns the user without passwordHash, sets an httpOnly session cookie, and /me returns the same user 348ms
+ ✓ tests/auth.test.ts > TEST-01 (AC-01) login with correct credentials > accepts the email in any letter case 310ms
+ ✓ tests/auth.test.ts > TEST-01 (AC-01) login with correct credentials > rejects an empty body with 400 VALIDATION_ERROR and field messages 4ms
+ ✓ tests/auth.test.ts > TEST-02 / TEST-03 (AC-02) wrong password and unknown email > wrong password gives 401 INVALID_CREDENTIALS and no session cookie 248ms
+ ✓ tests/auth.test.ts > TEST-02 / TEST-03 (AC-02) wrong password and unknown email > unknown email gives the same 401 response as a wrong password 606ms
+ ✓ tests/auth.test.ts > TEST-04 (AC-03, NFR-02) protected endpoints without a session > GET /api/auth/me returns 401 UNAUTHENTICATED with only an error body 3ms
+ ✓ tests/auth.test.ts > TEST-04 (AC-03, NFR-02) protected endpoints without a session > GET /api/teams returns 401 UNAUTHENTICATED with only an error body 3ms
+ ✓ tests/auth.test.ts > TEST-04 (AC-03, NFR-02) protected endpoints without a session > GET /api/teams/00000000-0000-4000-8000-0000000000a1/milestones returns 401 UNAUTHENTICATED with only an error body 2ms
+ ✓ tests/auth.test.ts > TEST-04 (AC-03, NFR-02) protected endpoints without a session > GET /api/milestones/00000000-0000-4000-8000-00000000f001 returns 401 UNAUTHENTICATED with only an error body 2ms
+ ✓ tests/auth.test.ts > TEST-04 (AC-03, NFR-02) protected endpoints without a session > rejects a forged session cookie 5ms
+ ✓ tests/auth.test.ts > TEST-05 (AC-04, NFR-04) logout > returns 204, clears the cookie, and the old cookie is rejected afterwards 327ms
+ ✓ tests/auth.test.ts > TEST-05 (AC-04, NFR-04) logout > deletes the session row from the database 312ms
+ ✓ tests/auth.test.ts > TEST-05 (AC-04, NFR-04) logout > is idempotent: logout without a session returns 204 2ms
+ ✓ tests/auth.test.ts > TEST-06 (AC-05, NFR-01) stored password hashes > every passwordHash is bcrypt with cost >= 10 and is not the plain password 2330ms
+ ✓ tests/report.test.ts > TEST-U10 buildTeamReportRow & buildSupervisorReport (AC-58, AC-59) > TEST-U10 sorts teams by name, computes row counts and weighted overall averageScore 6ms
+ ✓ tests/report.test.ts > TEST-U10 buildTeamReportRow & buildSupervisorReport (AC-58, AC-59) > TEST-U10 rounds half-up on .x5 tie and keeps single score 0 distinct from null 1ms
+ ✓ tests/report.test.ts > TEST-U10 buildTeamReportRow & buildSupervisorReport (AC-58, AC-59) > TEST-U10 supervisor with 0 assigned teams returns empty teams and zeroed overall 0ms
+ ✓ tests/report.test.ts > TEST-62 per-team counts and supervisor scoping (AC-58) > TEST-62 Sup1 gets Alpha and Beta only with exact counts; Gamma is excluded 189ms
+ ✓ tests/report.test.ts > TEST-63 weighted overall average, empty team, and 0-team supervisor (AC-59) > TEST-63 computes weighted overall average, handles empty Beta, and handles supervisor with 0 teams 328ms
+ ✓ tests/report.test.ts > TEST-64 report reflects stored state transitions (AC-60) > TEST-64 tracks late persistence across extension, v2 feedbackPending, grading, and expired revision 193ms
+ ✓ tests/report.test.ts > TEST-65 report permissions (AC-61, BR-02, BR-03, NFR-02, NFR-03) > TEST-65 supervisors see only assigned teams; students get 403; anonymous gets 401 26ms
+ ✓ tests/report.test.ts > TEST-66 report is read-only (AC-61) > TEST-66 GET report changes no rows 156ms
+ ✓ tests/board.test.ts > TEST-U09 buildProgressBoard & summarizeProgress (AC-53, AC-54) > TEST-U09 places each card in its status column, fixed order, sorted by dueAt; closed stays in its column 8ms
+ ✓ tests/board.test.ts > TEST-U09 buildProgressBoard & summarizeProgress (AC-53, AC-54) > TEST-U09 averages graded scores rounded half-up to 1 decimal 1ms
+ ✓ tests/board.test.ts > TEST-U09 buildProgressBoard & summarizeProgress (AC-53, AC-54) > TEST-U09 empty team: zeros, five empty columns, averageScore null 0ms
+ ✓ tests/board.test.ts > TEST-57 board columns from stored data (AC-53) > TEST-57 every Alpha milestone appears once in the column of its status 12ms
+ ✓ tests/board.test.ts > TEST-58 progress summary (AC-54) > TEST-58 counts per status, closed, graded and average; empty Beta board 51ms
+ ✓ tests/board.test.ts > TEST-59 cards reflect stored versions, grades, lateAt and expiry (AC-55) > TEST-59 resubmitted + graded card, late card, expired revision request card 236ms
+ ✓ tests/board.test.ts > TEST-60 board permissions (AC-56, BR-01, BR-02, NFR-02, NFR-03) > TEST-60 members and assigned supervisor 200 with identical bodies; others 404; anonymous 401 41ms
+ ✓ tests/board.test.ts > TEST-61 board is read-only (AC-56) > TEST-61 GET board changes no rows 86ms
+ ✓ tests/grading.test.ts > TEST-U07 validateGradeInput & canGrade (AC-44, AC-45, BR-12) > TEST-U07 validates score boundaries and rejects non-integer / non-number / out-of-range values 2ms
+ ✓ tests/grading.test.ts > TEST-U07 validateGradeInput & canGrade (AC-44, AC-45, BR-12) > TEST-U07 canGrade checks FEEDBACK_REQUIRED first and blocks only OPEN + unclosed milestone 0ms
+ ✓ tests/grading.test.ts > TEST-45..TEST-50 Grading API (AC-43..AC-48) > TEST-45 (AC-43) Sup1 PUTs grade 85 on open, closed, expired-revision, and closed+open-revision milestones -> 200 276ms
+ ✓ tests/grading.test.ts > TEST-45..TEST-50 Grading API (AC-43..AC-48) > TEST-46 (AC-44) invalid scores -> 400 fields.score, nothing stored; 0 and 100 -> 200 91ms
+ ✓ tests/grading.test.ts > TEST-45..TEST-50 Grading API (AC-43..AC-48) > TEST-47 (AC-45) FEEDBACK_REQUIRED, REVISION_PENDING, SUBMISSION_GRADED, and parallel grade vs revision-request 217ms
+ ✓ tests/grading.test.ts > TEST-45..TEST-50 Grading API (AC-43..AC-48) > TEST-48 (AC-46) updating grade 85 -> 90 keeps one row with later updatedAt; parallel PUTs keep one row 80ms
+ ✓ tests/grading.test.ts > TEST-45..TEST-50 Grading API (AC-43..AC-48) > TEST-49 (AC-47) S1 403, Sup2 404, malformed 404, unknown 404, no cookie 401; Grade count 0 63ms
+ ✓ tests/grading.test.ts > TEST-45..TEST-50 Grading API (AC-43..AC-48) > TEST-50 (AC-48) S1 and S2 see grade in GET milestone, S3 gets 404, ungraded returns grade: null 129ms
+ ✓ tests/resubmission.test.ts > TEST-U05 canResubmit / canChangeSubmission / computeMilestoneStatus (AC-29, AC-30) > TEST-U05 canResubmit: no request, answered request, open, due -1 s / = / +1 s 2ms
+ ✓ tests/resubmission.test.ts > TEST-U05 canResubmit / canChangeSubmission / computeMilestoneStatus (AC-29, AC-30) > TEST-U05 canChangeSubmission uses the revision due for v >= 2 (BR-11) and locks on current feedback (BR-07) 1ms
+ ✓ tests/resubmission.test.ts > TEST-U05 canResubmit / canChangeSubmission / computeMilestoneStatus (AC-29, AC-30) > TEST-U05 computeMilestoneStatus: open request -> REVISION_REQUESTED, expired -> FEEDBACK_GIVEN 0ms
+ ✓ tests/resubmission.test.ts > TEST-32..TEST-35 Resubmission API (AC-28..AC-31) > TEST-32 (AC-28) S2 resubmits before revision due -> 201 v2, createdBy S1, v1 + v1 feedback unchanged 108ms
+ ✓ tests/resubmission.test.ts > TEST-32..TEST-35 Resubmission API (AC-28..AC-31) > TEST-33 (AC-29) at/after revision due -> 422 REVISION_DUE_PASSED, status FEEDBACK_GIVEN, request EXPIRED 71ms
+ ✓ tests/resubmission.test.ts > TEST-32..TEST-35 Resubmission API (AC-28..AC-31) > TEST-33 (AC-29) milestone due passed but revision due in the future -> 201 61ms
+ ✓ tests/resubmission.test.ts > TEST-32..TEST-35 Resubmission API (AC-28..AC-31) > TEST-34 (AC-30) no request 409, second 409 RESUBMISSION_EXISTS, Sup1 403, S3 404, malformed 404 137ms
+ ✓ tests/resubmission.test.ts > TEST-32..TEST-35 Resubmission API (AC-28..AC-31) > TEST-34 (AC-30) two parallel resubmissions store exactly one version 78ms
+ ✓ tests/resubmission.test.ts > TEST-32..TEST-35 Resubmission API (AC-28..AC-31) > TEST-34 (AC-30) S1 PUT edits v2 only before feedback; after revision due -> 422 DEADLINE_PASSED 119ms
+ ✓ tests/resubmission.test.ts > TEST-32..TEST-35 Resubmission API (AC-28..AC-31) > TEST-35 (AC-31) feedback on v2 is stored on v2 and locks it; second feedback 409; v1 feedback unchanged 112ms
+ ✓ tests/milestone-management.test.ts > TEST-U06 validateMilestoneUpdate & canChangeSubmission closed check (AC-37, AC-39) > TEST-U06 rejects empty, unknown-only, and non-object bodies with fields.form 2ms
+ ✓ tests/milestone-management.test.ts > TEST-U06 validateMilestoneUpdate & canChangeSubmission closed check (AC-37, AC-39) > TEST-U06 validates partial title, description, and dueAt boundaries 1ms
+ ✓ tests/milestone-management.test.ts > TEST-U06 validateMilestoneUpdate & canChangeSubmission closed check (AC-37, AC-39) > TEST-U06 canChangeSubmission returns MILESTONE_CLOSED before DEADLINE_PASSED 1ms
+ ✓ tests/milestone-management.test.ts > TEST-39..TEST-44 Milestone edit and close API (AC-36..AC-40, AC-42) > TEST-39 (AC-36) Sup1 PATCHes title, description, dueAt -> 200, DB updated, S1 GET sees new values 60ms
+ ✓ tests/milestone-management.test.ts > TEST-39..TEST-44 Milestone edit and close API (AC-36..AC-40, AC-42) > TEST-40 (AC-37) invalid PATCH bodies -> 400 + fields, row unchanged; valid 3/120 titles and clear description -> 200 119ms
+ ✓ tests/milestone-management.test.ts > TEST-39..TEST-44 Milestone edit and close API (AC-36..AC-40, AC-42) > TEST-41 (AC-38) Sup1 closes milestone -> 200; close again -> 409; PATCH closed -> 409; parallel closes -> one 200 + one 409 55ms
+ ✓ tests/milestone-management.test.ts > TEST-39..TEST-44 Milestone edit and close API (AC-36..AC-40, AC-42) > TEST-42 (AC-39) closed milestone blocks submit, edit, resubmit, revision-request (409 MILESTONE_CLOSED) but allows feedback (201) 252ms
+ ✓ tests/milestone-management.test.ts > TEST-39..TEST-44 Milestone edit and close API (AC-36..AC-40, AC-42) > TEST-43 (AC-40) S1 403, Sup2 404, malformed 404, no cookie 401; DB row unchanged 48ms
+ ✓ tests/milestone-management.test.ts > TEST-39..TEST-44 Milestone edit and close API (AC-36..AC-40, AC-42) > TEST-44 (AC-42) past-due milestone: title-only PATCH keeps MISSED; extending dueAt reopens submit window 68ms
+ ✓ tests/regression-sprint-2.test.ts > TEST-51 Sprint 2 cross-feature journey (API + DB) > TEST-51 create -> submit -> feedback -> revision -> v2 -> feedback -> grade -> edit due -> close -> history 278ms
+ ✓ tests/history.test.ts > TEST-37..TEST-38 History API (AC-32, AC-33) > TEST-37 (AC-32) S1, S2, Sup1 get every version ascending with submitter, feedback and revision request 138ms
+ ✓ tests/history.test.ts > TEST-37..TEST-38 History API (AC-32, AC-33) > TEST-38 (AC-33) S3 404, Sup2 404, malformed 404, unknown 404, no session 401; error bodies carry no data 82ms
+ ✓ tests/late-grace.test.ts > TEST-U08 (AC-49, AC-51, AC-52) grace window boundaries with a fixed now > version 1: D - 1 ms, D, G - 1 ms allowed; G rejected 2ms
+ ✓ tests/late-grace.test.ts > TEST-U08 (AC-49, AC-51, AC-52) grace window boundaries with a fixed now > unchanged rules inside the grace window: closed first, feedback lock, v2 has no grace 0ms
+ ✓ tests/late-grace.test.ts > TEST-U08 (AC-49, AC-51, AC-52) grace window boundaries with a fixed now > status with no submission: OPEN until G, MISSED from G 0ms
+ ✓ tests/late-grace.test.ts > TEST-52..TEST-56 grace window API/DB (AC-49..AC-52) > TEST-52 (AC-49, AC-50) POST inside the grace window -> 201 with lateAt; after it -> 422, no row 36ms
+ ✓ tests/late-grace.test.ts > TEST-52..TEST-56 grace window API/DB (AC-49..AC-52) > TEST-53 (AC-49, AC-50) on-time then late edit sets lateAt once; F-07 extension keeps it; after grace 422 87ms
+ ✓ tests/late-grace.test.ts > TEST-52..TEST-56 grace window API/DB (AC-49..AC-52) > TEST-54 (AC-51, AC-50) team list: OPEN + graceEndsAt in grace, MISSED after, lateAt for team and supervisor only 51ms
+ ✓ tests/late-grace.test.ts > TEST-52..TEST-56 grace window API/DB (AC-49..AC-52) > TEST-55 (AC-52) unchanged rules inside the grace window 147ms
+ ✓ tests/late-grace.test.ts > TEST-52..TEST-56 grace window API/DB (AC-49..AC-52) > TEST-56 (AC-50, AC-52) on-time row has lateAt null; parallel late PUTs set lateAt once 57ms
+ ✓ tests/feedback.test.ts > validateFeedbackInput unit tests (BR-08) > accepts valid comments (1..2000 chars after trim) 1ms
+ ✓ tests/feedback.test.ts > validateFeedbackInput unit tests (BR-08) > rejects empty, whitespace-only, missing, or > 2000 char comments 0ms
+ ✓ tests/feedback.test.ts > TEST-21..TEST-25 Feedback API and integration tests > TEST-21 (AC-17) Sup1 posts feedback; S1 GET milestone shows feedback linked to submission with author Sup1 and status FEEDBACK_GIVEN 41ms
+ ✓ tests/feedback.test.ts > TEST-21..TEST-25 Feedback API and integration tests > TEST-22 (AC-19, BR-03) S1 POST feedback -> 403 FORBIDDEN, no feedback row in DB 11ms
+ ✓ tests/feedback.test.ts > TEST-21..TEST-25 Feedback API and integration tests > TEST-23 (AC-19, BR-02) Sup2 POST feedback on Alpha submission -> 404 NOT_FOUND, no feedback row in DB 13ms
+ ✓ tests/feedback.test.ts > TEST-21..TEST-25 Feedback API and integration tests > TEST-24 (AC-18, BR-07) Alpha submission with feedback, before due -> S1 PUT submission -> 409 SUBMISSION_LOCKED, row unchanged 27ms
+ ✓ tests/feedback.test.ts > TEST-21..TEST-25 Feedback API and integration tests > TEST-27 (AC-18, BR-07) Alpha submission by S1 with feedback, before due -> teammate S2 PUT submission -> 409 SUBMISSION_LOCKED, row unchanged 24ms
+ ✓ tests/feedback.test.ts > TEST-21..TEST-25 Feedback API and integration tests > TEST-25 (AC-20, BR-08) Sup1 POST comment "   " -> 400; then valid -> 201; then valid again -> 409 FEEDBACK_EXISTS 35ms
+ ✓ tests/feedback.test.ts > TEST-21..TEST-25 Feedback API and integration tests > unauthenticated POST /api/submissions/:submissionId/feedback returns 401 6ms
+ ✓ tests/feedback.test.ts > TEST-21..TEST-25 Feedback API and integration tests > feedback may be given after the deadline (contract step 4) returning 201 and FEEDBACK_GIVEN 23ms
+ ✓ tests/feedback.test.ts > TEST-21..TEST-25 Feedback API and integration tests > concurrent student PUT and supervisor feedback serialize via row lock (BR-07, AC-18) 35ms
+ ✓ tests/feedback.test.ts > TEST-21..TEST-25 Feedback API and integration tests > D-05 malformed submission ID returns 404 NOT_FOUND before database query 5ms
+ ✓ tests/revision-request.test.ts > TEST-U04 validateRevisionRequestInput (AC-25, BR-10) > TEST-U04 rejects bad reasons with fields.reason 2ms
+ ✓ tests/revision-request.test.ts > TEST-U04 validateRevisionRequestInput (AC-25, BR-10) > TEST-U04 rejects bad dueAt with fields.dueAt (missing, not a date, now, now - 1s) 0ms
+ ✓ tests/revision-request.test.ts > TEST-U04 validateRevisionRequestInput (AC-25, BR-10) > TEST-U04 accepts reasons of 1 and 1000 characters and dueAt now + 1 min; returns trimmed data 0ms
+ ✓ tests/revision-request.test.ts > TEST-28..TEST-31 Revision request API (AC-24..AC-27) > TEST-28 (AC-24) Sup1 requests a revision -> 201, stored, status REVISION_REQUESTED for S1 and Sup1 138ms
+ ✓ tests/revision-request.test.ts > TEST-28..TEST-31 Revision request API (AC-24..AC-27) > TEST-29 (AC-25) invalid bodies -> 400 VALIDATION_ERROR with fields, nothing stored; 1 and 1000 chars -> 201 183ms
+ ✓ tests/revision-request.test.ts > TEST-28..TEST-31 Revision request API (AC-24..AC-27) > TEST-30 (AC-26) no feedback -> 409 FEEDBACK_REQUIRED; second request (open or expired) -> 409 REVISION_EXISTS 104ms
+ ✓ tests/revision-request.test.ts > TEST-28..TEST-31 Revision request API (AC-24..AC-27) > TEST-30 (AC-26) two parallel requests store exactly one 67ms
+ ✓ tests/revision-request.test.ts > TEST-28..TEST-31 Revision request API (AC-24..AC-27) > TEST-31 (AC-27) S1 403, Sup2 404, malformed 404, unknown 404, no session 401; nothing stored 64ms
+ ✓ tests/revision-request.test.ts > TEST-36 (AC-35) version invariant after the flows above > TEST-36 every Submission has its current version row and every Feedback points to a version 6ms
+ ✓ tests/submissions.test.ts > TEST-U02 (AC-49 was AC-13, AC-18) canChangeSubmission unit tests > allows submission when now < dueAt and no feedback 1ms
+ ✓ tests/submissions.test.ts > TEST-U02 (AC-49 was AC-13, AC-18) canChangeSubmission unit tests > rejects with DEADLINE_PASSED when now >= dueAt + 24 h 0ms
+ ✓ tests/submissions.test.ts > TEST-U02 (AC-49 was AC-13, AC-18) canChangeSubmission unit tests > rejects with SUBMISSION_LOCKED when submission has feedback, even before due 0ms
+ ✓ tests/submissions.test.ts > TEST-U03 (AC-14, BR-09) validateSubmissionInput unit tests > validates title: rejects < 3 chars, accepts 3..120, rejects > 120 0ms
+ ✓ tests/submissions.test.ts > TEST-U03 (AC-14, BR-09) validateSubmissionInput unit tests > validates description: optional, allows empty, allows up to 2000 chars, rejects > 2000 0ms
+ ✓ tests/submissions.test.ts > TEST-U03 (AC-14, BR-09) validateSubmissionInput unit tests > validates link: accepts absolute http/https up to 500 chars, rejects ftp, relative, and > 500 chars 0ms
+ ✓ tests/submissions.test.ts > TEST-13..TEST-20 (AC-11..AC-16, AC-09) Submission API tests > TEST-13 (AC-11) S1 submits to Alpha milestone; S2 and Sup1 GET milestone returning submission 67ms
+ ✓ tests/submissions.test.ts > TEST-13..TEST-20 (AC-11..AC-16, AC-09) Submission API tests > TEST-14 (AC-12, BR-05) S2 submits again to milestone with existing submission -> 409 SUBMISSION_EXISTS 37ms
+ ✓ tests/submissions.test.ts > TEST-13..TEST-20 (AC-11..AC-16, AC-09) Submission API tests > TEST-15 (AC-12, NFR-09) simultaneous POST submissions: exactly one succeeds and one gets 409 20ms
+ ✓ tests/submissions.test.ts > TEST-13..TEST-20 (AC-11..AC-16, AC-09) Submission API tests > TEST-16 (AC-49 was AC-13, BR-06) dueAt more than 24 h ago returns 422 DEADLINE_PASSED on POST and PUT 46ms
+ ✓ tests/submissions.test.ts > TEST-13..TEST-20 (AC-11..AC-16, AC-09) Submission API tests > TEST-17 (AC-14, BR-09) rejects invalid inputs (ftp, not a url, short title) with 400 VALIDATION_ERROR 27ms
+ ✓ tests/submissions.test.ts > TEST-13..TEST-20 (AC-11..AC-16, AC-09) Submission API tests > TEST-18 (AC-15, BR-01) student S3 of Team Beta accessing Team Alpha milestone with submission gets 404 38ms
+ ✓ tests/submissions.test.ts > TEST-13..TEST-20 (AC-11..AC-16, AC-09) Submission API tests > TEST-19 (AC-16) S2 PUT updates existing submission before due date 58ms
+ ✓ tests/submissions.test.ts > TEST-13..TEST-20 (AC-11..AC-16, AC-09) Submission API tests > TEST-26 (AC-23) original submitter is kept after a teammate edits 35ms
+ ✓ tests/submissions.test.ts > TEST-13..TEST-20 (AC-11..AC-16, AC-09) Submission API tests > TEST-20 (AC-09, BR-03) supervisor cannot create or edit a submission (403 FORBIDDEN) 11ms
+ ✓ tests/submissions.test.ts > TEST-13..TEST-20 (AC-11..AC-16, AC-09) Submission API tests > rejects malformed milestoneId with 404 NOT_FOUND on GET, POST and PUT (BR-01, D-05) 12ms
+ ✓ tests/teams.test.ts > TEST-11 (AC-10, FR-04) GET /api/teams lists only visible teams > a student gets only their own team, with supervisor and members 16ms
+ ✓ tests/teams.test.ts > TEST-11 (AC-10, FR-04) GET /api/teams lists only visible teams > another student gets only their own team (Beta) 8ms
+ ✓ tests/teams.test.ts > TEST-11 (AC-10, FR-04) GET /api/teams lists only visible teams > Sup2 gets only Gamma 11ms
+ ✓ tests/teams.test.ts > TEST-11 (AC-10, FR-04) GET /api/teams lists only visible teams > Sup1 gets Alpha and Beta, ordered by name 8ms
+ ✓ tests/teams.test.ts > TEST-11 (AC-10, FR-04) GET /api/teams lists only visible teams > never returns password hashes 8ms
+ ✓ tests/teams.test.ts > TEST-12 (AC-10, BR-01, BR-02) GET /api/teams/:teamId is scoped > a student gets their own team 9ms
+ ✓ tests/teams.test.ts > TEST-12 (AC-10, BR-01, BR-02) GET /api/teams/:teamId is scoped > a supervisor gets an assigned team 7ms
+ ✓ tests/teams.test.ts > TEST-12 (AC-10, BR-01, BR-02) GET /api/teams/:teamId is scoped > student S1 -> Beta returns 404 NOT_FOUND without the team data 6ms
+ ✓ tests/teams.test.ts > TEST-12 (AC-10, BR-01, BR-02) GET /api/teams/:teamId is scoped > student S1 -> Gamma returns 404 NOT_FOUND without the team data 6ms
+ ✓ tests/teams.test.ts > TEST-12 (AC-10, BR-01, BR-02) GET /api/teams/:teamId is scoped > supervisor Sup2 -> Alpha returns 404 NOT_FOUND without the team data 6ms
+ ✓ tests/teams.test.ts > TEST-12 (AC-10, BR-01, BR-02) GET /api/teams/:teamId is scoped > supervisor Sup1 -> Gamma returns 404 NOT_FOUND without the team data 5ms
+ ✓ tests/teams.test.ts > TEST-12 (AC-10, BR-01, BR-02) GET /api/teams/:teamId is scoped > a student asking for another team milestones gets 404 without data (scope checked for every /teams/:teamId/* path) 12ms
+ ✓ tests/teams.test.ts > TEST-12 (AC-10, BR-01, BR-02) GET /api/teams/:teamId is scoped > an unknown or malformed team id gives the same 404 as another team 13ms
+ ✓ tests/milestones.test.ts > TEST-U01 (AC-07, BR-04) milestone input and status unit tests > validates title lengths: rejects 2 chars, accepts 3..120, rejects 121 1ms
+ ✓ tests/milestones.test.ts > TEST-U01 (AC-07, BR-04) milestone input and status unit tests > validates dueAt: rejects past and equal date, accepts future date 0ms
+ ✓ tests/milestones.test.ts > TEST-U01 (AC-07, BR-04) milestone input and status unit tests > validates description: optional, allows empty, allows up to 2000 chars, rejects >2000 0ms
+ ✓ tests/milestones.test.ts > TEST-U01 (AC-07, BR-04) milestone input and status unit tests > computes milestone status: OPEN, MISSED, SUBMITTED, FEEDBACK_GIVEN 0ms
+ ✓ tests/milestones.test.ts > TEST-07 (AC-06, FR-05, FR-06) POST and GET milestones for an assigned team > Sup1 creates a milestone for Team Alpha with future dueAt; returns 201; S1 sees it with status OPEN 38ms
+ ✓ tests/milestones.test.ts > TEST-08 (AC-07, BR-04) POST milestone validation rejects invalid inputs > rejects past due date with 400 VALIDATION_ERROR and does not store it 12ms
+ ✓ tests/milestones.test.ts > TEST-08 (AC-07, BR-04) POST milestone validation rejects invalid inputs > rejects title too short (2 chars) with 400 VALIDATION_ERROR and does not store it 9ms
+ ✓ tests/milestones.test.ts > TEST-08 (AC-07, BR-04) POST milestone validation rejects invalid inputs > rejects title too long (121 chars) with 400 VALIDATION_ERROR and does not store it 9ms
+ ✓ tests/milestones.test.ts > TEST-08 (AC-07, BR-04) POST milestone validation rejects invalid inputs > rejects description > 2000 chars with 400 VALIDATION_ERROR and does not store it 8ms
+ ✓ tests/milestones.test.ts > TEST-09 (AC-08, BR-02) POST milestone to an unassigned team returns 404 > Sup1 cannot create a milestone for Team Gamma 8ms
+ ✓ tests/milestones.test.ts > TEST-10 (AC-09, BR-03) student cannot create a milestone > S1 posting a milestone to Alpha returns 403 FORBIDDEN 10ms
+ ✓ tests/seed.test.ts > seed data > has 8 users: 2 supervisors and 6 students 76ms
+ ✓ tests/seed.test.ts > seed data > has 3 teams, each with a supervisor 3ms
+ ✓ tests/seed.test.ts > seed data > puts every student in exactly one team 3ms
+ ✓ tests/seed.test.ts > seed rerun (production-safe) > keeps app data and does not duplicate demo rows when run again without reset 682ms
+ ✓ tests/health.test.ts > GET /api/health > returns 200 { ok: true } 21ms
+ ✓ tests/health.test.ts > GET /api/ready > returns 200 when the database answers 44ms
+ ✓ tests/health.test.ts > GET /api/ready > returns 503 when the database is unreachable 3ms
+ ✓ tests/health.test.ts > serving the built web app > serves index.html at / 5ms
+ ✓ tests/health.test.ts > serving the built web app > falls back to index.html for client-side routes 3ms
+ ✓ tests/health.test.ts > serving the built web app > keeps API behaviour for unknown /api paths 3ms
+ ✓ tests/authorization.test.ts > requireRole (BR-03, NFR-03) > lets the right role through 2ms
+ ✓ tests/authorization.test.ts > requireRole (BR-03, NFR-03) > rejects a student on a supervisor-only operation with 403 FORBIDDEN 1ms
+ ✓ tests/authorization.test.ts > requireRole (BR-03, NFR-03) > rejects a supervisor on a student-only operation with 403 FORBIDDEN 0ms
+ ✓ tests/authorization.test.ts > loadTeamInScope (BR-01, BR-02, D-05) > returns the team to a member student and to its supervisor 72ms
+ ✓ tests/authorization.test.ts > loadTeamInScope (BR-01, BR-02, D-05) > student, other team -> 404 NOT_FOUND 3ms
+ ✓ tests/authorization.test.ts > loadTeamInScope (BR-01, BR-02, D-05) > supervisor, unassigned team -> 404 NOT_FOUND 1ms
+ ✓ tests/authorization.test.ts > loadTeamInScope (BR-01, BR-02, D-05) > unknown id -> 404 NOT_FOUND 2ms
+ ✓ tests/authorization.test.ts > loadTeamInScope (BR-01, BR-02, D-05) > malformed id -> 404 NOT_FOUND 0ms
+ ✓ tests/authorization.test.ts > loadTeamInScope (BR-01, BR-02, D-05) > Sup1 cannot reach Gamma either 2ms
+ ✓ tests/errors.test.ts > errorHandler (unexpected error) > TEST-69 returns the fixed 500 body with no stack or internal message 21ms
+
+ Test Files  18 passed (18)
+      Tests  149 passed (149)
+   Start at  08:12:24
+   Duration  35.94s (transform 466ms, setup 255ms, import 3.71s, tests 28.78s, environment 2ms)
+
+exit=0
