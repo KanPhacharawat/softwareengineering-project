@@ -1,6 +1,6 @@
 # Three-Sprint Plan
 
-Version 1.0, 2026-11-05. Feature IDs from [../features.md](../features.md).
+Version 1.1, 2026-11-29 (S3-05 #110: status link). Version 1.0, 2026-11-05. Feature IDs from [../features.md](../features.md).
 
 | Sprint | Dates | Goal | Features | Dependencies | Completion outcome | Checkpoint |
 |---|---|---|---|---|---|---|
@@ -23,3 +23,7 @@ Work split (both students take part in spec, tests, code and review for each fea
 | Docs baseline (A to E) | pair | pair |
 | F-01, F-02 | Student A | Student B |
 | F-03, F-04, F-05 | Student B | Student A |
+
+Status at the D2 checkpoint (29 Nov 2026): Sprint 1 and Sprint 2 released (`v0.1.0`, `v0.2.0`); Sprint 3 F-09 and F-10
+in release candidate `v0.3.0-rc.1`, F-11 in progress. Remaining work, owners and dates to 13 Dec:
+[sprint-3/status.md](sprint-3/status.md).

@@ -1,14 +1,15 @@
 # Change and defect register
 
-Version 1.0, 2026-11-26 (S2-09 #75, D2 Part A). One row per change or finding received since release v0.1.0.
+Version 1.1, 2026-11-29 (S3-05 #110: Sprint 3 and release-candidate findings D3-01 to D3-09). Version 1.0, 2026-11-26 (S2-09 #75, D2 Part A). One row per change or finding received since release v0.1.0.
 Sources: Lab 5 deployment guide ([labs/lab-05/deployment.md](labs/lab-05/deployment.md)), Lab 6 triage issues
 #45, #54, #55, #61 and their PRs, the S2-07 regression ([evidence/sprint-2/regression.txt](evidence/sprint-2/regression.txt)),
-Lab 7 CR-01 ([labs/lab-07/change-request.md](labs/lab-07/change-request.md)) and release v0.2.0
-([evidence/release-v0.2.0/notes.md](evidence/release-v0.2.0/notes.md)).
+Lab 7 CR-01 ([labs/lab-07/change-request.md](labs/lab-07/change-request.md)), release v0.2.0
+([evidence/release-v0.2.0/notes.md](evidence/release-v0.2.0/notes.md)), Lab 7 readiness ([labs/lab-07/readiness.md](labs/lab-07/readiness.md)),
+Sprint 3 PR reviews (#112 to #117) and release candidate v0.3.0-rc.1 ([evidence/release-v0.3.0-rc.1/notes.md](evidence/release-v0.3.0-rc.1/notes.md)).
 
 Status words: **Closed** = decision carried out and re-tested; **Open** = still to do. Releases: `v0.1.0` = Sprint 1
 (`3da07d0`); `v0.1.0 + Lab 5` = `main` `a11fdc0` (PR #40, revision `cpms-00006-xfg`, the version PMELS tested in
-Lab 6); `v0.2.0` = `main` `4b4b7e0` (revision `cpms-00007-7sf`).
+Lab 6); `v0.2.0` = `main` `4b4b7e0` (revision `cpms-00007-7sf`); `v0.3.0-rc.1` = `main` `8fd20e5` (revision `cpms-00008-wlm`).
 
 | ID | Source | Affected requirement / feature | Decision | Status | Fix / change release | Re-test outcome |
 |---|---|---|---|---|---|---|
@@ -24,4 +25,15 @@ Lab 6); `v0.2.0` = `main` `4b4b7e0` (revision `cpms-00007-7sf`).
 | D2-02 | Review of release PR #95 (James) | release docs (v0.2.0 notes) | Doc finding: rollback note incomplete (v0.1.0 also cannot create submissions after migration 5, `createdById` NOT NULL; its edits skip `SubmissionVersion`) and a wrong Tests row. Fixed after merge to keep the approval | Closed | `77dec80` via PR #97 | Re-read in PR #97 review (merged 26 Nov 2026) |
 | L7-01 | Lab 7 CR-01 (#82, approved PR #90) | BR-06 v2, F-03, F-04; FR-06..FR-09; AC-49..AC-52 (AC-13 superseded) | Change: 24 h late grace window for version 1, `Submission.lateAt` stored once, `MISSED` after grace | Closed | #84 / PR #93 (`69598c8`), released in v0.2.0 | TEST-U08, TEST-52..TEST-56, TEST-E2E-08 pass on `c066576`; live L7-DEP-01..07 PASS on `cpms-00007-7sf` (PR #98) |
 
-Open items: none. New findings from Lab 7 readiness (#87) or Sprint 3 get the next ID (`L7-02`, `D3-01`, ...).
+| D3-01 | F-11 local load-test dry run (#108, `docs/evidence/F-11/load-test-local-dryrun.txt`) | NFR-06, AC-63; NFR-01 | Possible defect: under 20 concurrent logins `POST /api/auth/login` p97.5 8.6 s with 40 timeouts (bcrypt cost 12 on a shared CPU); all GET endpoints pass. Not evidence (local). Decision: measure on the deployed candidate; a failure is recorded as a defect and fixed without lowering bcrypt below NFR-01 or changing the test (F-11 D-18) | Open | measurement 30 Nov 2026, fix (if needed) by 12 Dec 2026, owner Kan | not re-tested yet |
+| D3-02 | Review of PR #112 (James) | F-09 contract; TEST IDs | Doc finding: TEST-U08 / TEST-E2E-08 clashed with Lab 7 CR-01 IDs. Renamed to TEST-U09 / TEST-E2E-09; F-10 took TEST-U10 / TEST-E2E-10 | Closed | contract v0.2 `84ba03e` (PR #112) | PR #112 approved on `84ba03e`; IDs unique in the [test index](traceability.md#test-index-actual-names-in-code) |
+| D3-03 | Review of PR #114 (James) | F-11 contract; AC-65, AC-67 | Doc finding: TEST-REG-01 named wrong journey IDs; **Try again** was planned for every error. Fixed: Sprint 1 = TEST-E2E-01/02, Sprint 2 = 06/07, Lab 7 = 08, Sprint 3 = 09/10; Try again only for network errors and 5xx | Closed | contract v0.2 `3818308` (PR #114) | TEST-70 pass on `ab469db` (404 shows no Try again); r13 (403 without Try again) PASS |
+| D3-04 | Release v0.3.0-rc.1 backup step (#109) | R-01, release docs v0.2.0 | Doc finding: the v0.2.0 notes recorded the backup as `1795628796635` (gcloud list id) while the Console shows `075b1e66-a109-4877-8e10-f922cafd38a0`. Both ids are now written in the RC notes; the backup is kept | Closed | docs only, PR #120 (`f50dc22`) | n/a |
+| D3-05 | Release v0.3.0-rc.1 post-deploy checks | R-01, Part E evidence | Disclosed: Cloud Run / `cpms-migrate` Console screenshots (r03/r04) could not be taken (GCP project owned by James); replaced by the deploy job log lines (revision `cpms-00008-wlm` 100%, `cpms-migrate-84gvv` completed) in r02 | Closed | docs only, PR #120 | r01, r02 PASS |
+| D3-06 | Deploy run 46157822479 (v0.3.0-rc.1) | R-01, FR-01 | Debt: `deploy/smoke_test.py` skips the login check because `SMOKE_EMAIL` / `SMOKE_PASSWORD` are not set in the GitHub `demo` environment; login was checked by hand in r05..r15 | Open | settings only, 30 Nov 2026, owner Kan | next deploy summary must show login PASS |
+| D3-07 | Lab 7 readiness (#87) debt D-1 and D-4 | F-04 UI, BR-06 (D-1); NFR-08 tooling (D-4) | Debt carried into Sprint 3. D-1: the milestone page repeats the deadline comparison (server still enforces 422); plan: API returns `canEdit`. D-4: `npm audit` high findings in Prisma CLI config loader, build-time only; accepted until Prisma 7 | Open (D-1 planned, D-4 accepted) | D-1 by 12 Dec 2026 (Kan, optional); D-4 review 12 Dec 2026 (James) | existing E2E must stay green after D-1 |
+| D3-08 | Review of PR #116 (Kan) | F-10 UI, NFR-07; AC-62 | Defect in the PR (never merged in this state): the supervisor top bar was 398 px wide at 375/390 px, so the page scrolled sideways and **Log out** was cut off; TEST-E2E-10 did not check the summary tiles. Fixed: icon-only **Reports** link below `sm`, TEST-E2E-10 checks 375 px width and all tiles | Closed | `eb3973e` (PR #116, merged `6670258`) | TEST-E2E-10 pass on `ab469db`; PR #116 round 2 approved |
+| D3-09 | F-11 screen inventory (#105, `docs/evidence/F-11/screen-inventory.md`) | NFR-07; AC-64, AC-65 | Gaps found before F-11 code: `MilestonesSkeleton` had no `aria-busy`; server field errors on the team and milestone forms were not linked with `aria-describedby`; no retry on failed loads. Fixed in #108 | Closed | #108 / PR #117 (`f7fef7e`), in v0.3.0-rc.1 | TEST-67, TEST-68, TEST-70 pass on `ab469db`; r14 PASS on `cpms-00008-wlm` |
+
+Open items: D3-01 (measure and, if needed, fix), D3-06 (smoke login), D3-07 (debt). Owners and dates are in
+[sprints/sprint-3/status.md](sprints/sprint-3/status.md#6-plan-to-13-december-2026). New findings get the next ID (`D3-10`, ...).
