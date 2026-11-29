@@ -25,6 +25,8 @@ smoke test, record deployment: all success).
 
 {{figs docs/evidence/release-v0.3.0-rc.1/r01-deploy-run-green.jpg@0-700|**r01** · Deploy demo run 46157822479 on `main` `8fd20e5`: both jobs green. || docs/evidence/release-v0.3.0-rc.1/r02-deploy-job-steps.jpg|**r02** · deploy job steps; log lines show revision `cpms-00008-wlm` serving 100 % and `cpms-migrate-84gvv` completed.}}
 
+{{figs docs/evidence/github/g07-release-v0.3.0-rc.1.jpg|**g07** · GitHub pre-release `v0.3.0-rc.1` on commit `8fd20e5` (verified), with contents, deploy run, revision and test counts. || docs/evidence/github/g08-ci-run-release-pr-119.jpg|**g08** · CI run for release PR #119 (`staging` → `main`): `test-and-docker` success.}}
+
 ## E.2 Build, automated suite and regression on the candidate commit
 
 Run for this report on **29 Nov 2026 08:09–08:14 UTC** on a clean checkout of tag `v0.3.0-rc.1` (`git worktree add

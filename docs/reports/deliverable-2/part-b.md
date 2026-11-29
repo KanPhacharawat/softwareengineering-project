@@ -174,6 +174,12 @@ Review excerpts (verbatim from GitHub, PR #92):
 > TEST-47 (e) … I merged `origin/staging` (`69598c8`) into `ef9abdc` locally. Git merged it with no conflicts …
 > `npm test` gives 14 files, 131/131 passed."
 
+Screenshots of the chain on GitHub (taken 29 Nov 2026 by Kan; relative times such as "4 days ago" are GitHub's):
+
+{{figs docs/evidence/github/g01-issue-71.jpg|**g01** · issue #71 S2-05: assignee James, labels `sprint-2`, Branch section (`feature/71-grading` from `staging`, `Refs #71` / `Closes #71`), board status Done, linked PR #92 and release `v0.2.0`. || docs/evidence/github/g02b-pr-92-merged.jpg|**g02b** · PR #92 `feature/71-grading` → `staging`: merged with the check passing; later referenced by release PR #96 (`v0.2.0`).}}
+
+{{fig docs/evidence/github/g02a-pr-92-changes-requested.jpg|**g02a** · PR #92 review round 1 by Kan: "requested changes", checked against the F-08 contract (round 2 approved, quoted above).}}
+
 ## B.11 Accepted Sprint 2 release v0.2.0
 
 The Sprint 2 release stays identifiable on `main`; the D2 candidate is a later tag, not a replacement.

@@ -26,6 +26,8 @@ been run against the deployment is not counted as passing NFR-06.
 The short gap between the F-09 contract merge and its red commit is real: the contract had been reviewed in PR #112
 (two rounds, 09:39–10:37) before any F-09 code existed; the red commit was cut from `staging` after the merge.
 
+{{fig docs/evidence/github/g09-project-board.jpg|**g09** · GitHub Project "Software Engineering Final Project Sprint", 29 Nov 2026: Sprint 2/3 issues in Done with their PRs (#66/#78, #106/#115, #107/#116, #108/#117, #109, #110); this report (#111) Started.}}
+
 ## C.2 F-09 Team progress board: contract
 
 {{include docs/sprints/sprint-3/F-09-progress-board.md}}
@@ -132,6 +134,12 @@ Review excerpts (verbatim from GitHub):
 
 > **PR #112, James, approved:** "`TEST-U09` and `TEST-E2E-09` replace the clashing IDs consistently … Version history
 > records v0.2 cleanly before any F-09 implementation."
+
+Screenshots of the chain on GitHub (taken 29 Nov 2026 by Kan):
+
+{{figs docs/evidence/github/g06a-pr-112-changes-requested.jpg|**g06a** · contract PR #112 (#103): James requests changes (blocking test ID clash with Lab 7). || docs/evidence/github/g06b-pr-112-approved.jpg|**g06b** · PR #112: James approves v0.2 (`84ba03e`), merges into `staging` (`3b6822d`); later referenced by #115 and release PR #119.}}
+
+{{figs docs/evidence/github/g04-issue-106.jpg|**g04** · issue #106 S3-01: assignee Kan, label `sprint-3`, Branch section, board status Done, linked PR #115 and pre-release `v0.3.0-rc.1`. || docs/evidence/github/g05-pr-115-approved-merged.jpg|**g05** · code PR #115 `feature/106-progress-board` → `staging`: James approves after checking the contract, merges `e4fa0d5` with the check passing.}}
 
 ## C.9 Status table and remaining-work plan
 
