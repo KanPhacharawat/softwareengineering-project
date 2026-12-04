@@ -1,6 +1,6 @@
 # TEST-NFR-06 load test (F-11 #108), 2026-12-04T14:50:01.388Z
 # NOTE: FD-01 #123 deployed run. Revision cpms-00008-wlm (v0.3.0-rc.1, confirmed in the Cloud Run console by Kan).
-# Script from origin/staging 4c703fd. Client: Kan's Windows 10 PC (Node v24.14.1) over the public internet, so latencies include the network round trip.
+# Script from origin/staging 4c703fd. Client: Kan's Windows 10 PC (Node v24.14.1) on home internet in Thailand (wired LAN to the home router), so latencies include the network round trip.
 # Account: sup1@cpms.test (seed password from Secret Manager, typed as an env var, not stored).
 # Negative checks on the same day: LOAD_TEST_URL unset -> "Missing env: LOAD_TEST_URL", exit 2;
 # wrong password -> "Login failed (401)", exit 2 (no load sent).
