@@ -1,6 +1,6 @@
 # Requirements Traceability Matrix
 
-Version 3.0, 2026-11-29 (D2 baseline, S3-05 #110: F-09, F-10, F-11 rows from release candidate `v0.3.0-rc.1`, new per-AC status table AC-01..AC-67, Sprint 3 tests in the index). Version 2.1, 2026-11-28 (F-11 hardening, S3-03 #108: NFR-06, NFR-07, NFR-08 rows). Version 2.0, 2026-11-26 (Sprint 2 baseline, S2-09 #75: new columns, actual test files, result and release per row). Version 1.7, 2026-11-25 (Lab 7 CR-01: BR-06 v2 grace window, AC-49 to AC-52 planned, #83). Version 1.6, 2026-11-19 (F-06 part 1, original submitter, #55). Version 1.5, 2026-11-10 (Sprint 1 release v0.1.0: remaining Sprint 1 rows closed after integration test run and MC-00/MC-01). Version 1.4, 2026-11-07 (F-04 rows marked Implemented). Version 1.3, 2026-11-06 (F-03 rows marked Implemented). Version 1.2, 2026-11-06 (F-02 rows updated). Version 1.1, 2026-11-06 (F-01 rows marked Implemented). Version 1.0, 2026-11-05. Requirement to feature to sprint to verification.
+Version 3.1, 2026-12-04 (FD-01 #123: NFR-06 measured on the deployment, FAIL). Version 3.0, 2026-11-29 (D2 baseline, S3-05 #110: F-09, F-10, F-11 rows from release candidate `v0.3.0-rc.1`, new per-AC status table AC-01..AC-67, Sprint 3 tests in the index). Version 2.1, 2026-11-28 (F-11 hardening, S3-03 #108: NFR-06, NFR-07, NFR-08 rows). Version 2.0, 2026-11-26 (Sprint 2 baseline, S2-09 #75: new columns, actual test files, result and release per row). Version 1.7, 2026-11-25 (Lab 7 CR-01: BR-06 v2 grace window, AC-49 to AC-52 planned, #83). Version 1.6, 2026-11-19 (F-06 part 1, original submitter, #55). Version 1.5, 2026-11-10 (Sprint 1 release v0.1.0: remaining Sprint 1 rows closed after integration test run and MC-00/MC-01). Version 1.4, 2026-11-07 (F-04 rows marked Implemented). Version 1.3, 2026-11-06 (F-03 rows marked Implemented). Version 1.2, 2026-11-06 (F-02 rows updated). Version 1.1, 2026-11-06 (F-01 rows marked Implemented). Version 1.0, 2026-11-05. Requirement to feature to sprint to verification.
 
 Version 2.0 replaces the matrix layout. The 1.x matrix is kept in Git history (`git show 4b4b7e0:docs/traceability.md`).
 Requirement IDs are in [srs.md](srs.md), features in [features.md](features.md). Sprint 1 AC/TEST IDs are in
@@ -79,7 +79,7 @@ verified on the candidate.
 | NFR-03 | F-02 | 1 | AC-08, AC-09, AC-15, AC-19 | TEST-09, TEST-10, TEST-18, TEST-20, TEST-22, TEST-23 | `server/tests/milestones.test.ts` :: TEST-09, TEST-10<br>`server/tests/submissions.test.ts` :: TEST-18, TEST-20<br>`server/tests/feedback.test.ts` :: TEST-22, TEST-23 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`); deployed: r14 student grade 403 (`docs/evidence/release-v0.2.0/`). Sprint 3: TEST-60 (board 404), TEST-65 (report 403) pass on `ab469db`; live r16 on v0.3.0-rc.1 (report 403, other board 404, grade PUT 403) |
 | NFR-04 | F-01 | 1 | AC-04; Secure cookie by config review | TEST-05 | `server/tests/auth.test.ts` :: TEST-05 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`). Secure flag in production: config review only (no automated test) |
 | NFR-05 | F-00, R-01 | 1, 2 (deploy) | AC-11, AC-35; data kept across redeploy | TEST-13, TEST-36; release check r05, r13 | `server/tests/submissions.test.ts` :: TEST-13<br>`server/tests/revision-request.test.ts` :: TEST-36 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`); v0.2.0 deploy kept Sprint 1 data as version 1 (r05a/r05b) and after re-login (r13) |
-| NFR-06 | F-11 | 3 | AC-63 | TEST-NFR-06 | `scripts/load-test.mjs` (`npm run load-test`); output `docs/evidence/F-11/load-test-<version>.txt` | Implemented (#108, in v0.3.0-rc.1): script done, env/login guards checked locally (exit 2). Local dry run (not evidence, `docs/evidence/F-11/load-test-local-dryrun.txt`): all GETs PASS, login FAIL (p97.5 8.6 s, bcrypt cost 12), logged as D3-01. Measurement on the deployed candidate: Planned 30 Nov 2026 (owner Kan) |
+| NFR-06 | F-11 | 3 | AC-63 | TEST-NFR-06 | `scripts/load-test.mjs` (`npm run load-test`); output `docs/evidence/F-11/load-test-<version>.txt` | **Tested, FAIL** on `cpms-00008-wlm` (v0.3.0-rc.1), 4 Dec 2026 (FD-01 #123, `docs/evidence/F-11/load-test-v0.3.0-rc.1.txt`): `/api/auth/me` and `/api/teams` PASS; milestones, milestone detail, board, supervisor summary and login FAIL (p97.5 1.5 s to 9.3 s). Defects D3-01 (login, #124) and D3-11 (GETs). Re-measure on v1.0.0 (#128) |
 | NFR-07 | F-11 (core screens F-03..F-08) | 1 (core), 3 (all) | AC-21, AC-22, AC-34, AC-41, AC-48, AC-64, AC-65 | TEST-E2E-01..TEST-E2E-05, TEST-67, TEST-68, TEST-69, TEST-70 | `web/e2e/feedback.spec.ts` :: TEST-E2E-01<br>`web/e2e/auth.spec.ts` :: TEST-E2E-02<br>`web/e2e/revision-history.spec.ts` :: TEST-E2E-03 (loading/empty/error by route interception)<br>`web/e2e/milestone-management.spec.ts` :: TEST-E2E-04<br>`web/e2e/grading.spec.ts` :: TEST-E2E-05<br>`web/e2e/screen-states.spec.ts` :: TEST-67, TEST-68, TEST-70<br>`server/tests/errors.test.ts` :: TEST-69 | Core screens: Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`). All screens (home, team, milestone, board, report): Accepted v0.3.0-rc.1 (TEST-67, TEST-68, TEST-69, TEST-70 pass on `ab469db` + CI `29e6def`; first green on `feature/108-hardening`, `docs/evidence/F-11/tdd-green*.txt`); live r13, r14 PASS |
 | NFR-08 | F-00, R-01, F-11 | 1, 3 (CI) | DoD review; MC-01; AC-66 | Secret scan MC-01; TEST-SEC-01 | `docs/evidence/sprint-2/mc-01-v0.2.0.txt` (manual grep + web bundle check on `4b4b7e0`)<br>`.github/workflows/ci-docker.yml` step "Secret scan (gitleaks)"<br>`docs/evidence/F-11/secret-scan-local.txt` | Accepted v0.2.0 (MC-01 PASS on `4b4b7e0`, 2026-11-26). CI gate (AC-66): Tested in part. The "Secret scan (gitleaks)" step passes on every PR since #117 and on deploy run 46157822479 for `8fd20e5`; the red half (planted secret on a scratch branch) ran only locally (`docs/evidence/F-11/secret-scan-local.txt`), CI red run Planned 30 Nov 2026 (owner Kan) |
 | NFR-09 | F-04 | 1 | AC-12 | TEST-15 | `server/tests/submissions.test.ts` :: TEST-15 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`); same pattern for versions/grades in TEST-30, TEST-34, TEST-48 |
@@ -90,14 +90,14 @@ Numbers in brackets, such as "TEST-U04 (3 tests)", count separate `it` blocks th
 
 | Gap | Requirement | Reason | Plan |
 |---|---|---|---|
-| Not measured | NFR-06 (20 users, p95 < 500 ms; AC-63) | Load test needs the deployed candidate; local dry run warns that login fails (D3-01) | TEST-NFR-06 on `cpms-00008-wlm` on 30 Nov 2026 (Kan); if login fails, defect D3-01 fixed and re-measured by 12 Dec |
+| Failed | NFR-06 (20 users, p95 < 500 ms; AC-63) | Deployed run on `cpms-00008-wlm` 4 Dec 2026: 5 of 7 endpoints over 500 ms (D3-01, D3-11) | Fix in #124, re-run TEST-NFR-06 on v1.0.0 (#128) by 12 Dec 2026 (Kan); target and test unchanged (D-18) |
 | Tested in part | NFR-08 CI gate (AC-66) | Red run with a planted secret not yet run in CI | TEST-SEC-01 scratch branch on 30 Nov 2026 (Kan) |
 | Final verification not run | all rows (AC-67) | Runs on the final candidate | TEST-REG-01 on the final release commit, 12 Dec 2026 (Kan) |
 | UAT re-test not run | FR-17, FR-18, FR-19 and Sprint 2 rows | Lab 6 UAT covered Sprint 1 only | UAT-01..UAT-06 + board/report cases on the final candidate, 12 Dec 2026 (James) |
 | Manual only | NFR-04 Secure cookie in production | Config review, no automated test | Keep in release checklist |
 | Superseded | AC-13 (BR-06 v1) | Replaced by AC-49 in Lab 7 CR-01; TEST-16 now checks the v2 rule | none |
 
-Not passed: none. No test failed or was skipped in the S2-07 regression, the `v0.3.0-rc.1` regression or the release CI runs.
+Not passed: TEST-NFR-06 on `cpms-00008-wlm` (4 Dec 2026, D3-01, D3-11). No test failed or was skipped in the S2-07 regression, the `v0.3.0-rc.1` regression or the release CI runs.
 
 ## Per-AC status
 
@@ -168,7 +168,7 @@ verification has not run, so the AC is not counted as done.
 | AC-60 | F-10 | yes | TEST-64 | yes, `ab469db` | Accepted v0.3.0-rc.1 |
 | AC-61 | F-10 | yes | TEST-65, TEST-66 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r13, r16) |
 | AC-62 | F-10 | yes | TEST-E2E-10 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r12, r13) |
-| AC-63 | F-11 | script only | TEST-NFR-06 | **no**: deployed run not done (local dry run is not evidence) | Implemented (script only) |
+| AC-63 | F-11 | yes (script) | TEST-NFR-06 | **yes, FAIL**: `cpms-00008-wlm` 4 Dec 2026, 5 of 7 endpoints over 500 ms (D3-01, D3-11) | Tested, failed (fix #124, re-test #128) |
 | AC-64 | F-11 | yes | TEST-67, TEST-68 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r14) |
 | AC-65 | F-11 | yes | TEST-69, TEST-70 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r13) |
 | AC-66 | F-11 | yes | TEST-SEC-01 | **in part**: scan green on PR and deploy CI runs; planted-secret red run only local | Tested in part |
@@ -307,3 +307,4 @@ Generated with `grep -rnoE "(it|test)\('TEST-[^']*'" server/tests web/e2e`. Test
 | 2026-11-28 | F-11 hardening implemented (#108, PR #117, `f7fef7e`): load-test script, Try again, screen-state E2E, linked field errors, CI secret scan | NFR-06, NFR-07, NFR-08 |
 | 2026-11-28 | Release candidate `v0.3.0-rc.1` (`8fd20e5`, #109, PRs #118, #119) deployed as `cpms-00008-wlm`; post-deploy checks r01..r16 PASS on 2026-11-29 (PR #120) | all rows |
 | 2026-11-29 | SRS v1.3 (decisions D-16..D-19, NFR-06 measured as p97.5), matrix v3.0 (S3-05 #110) | FR-17, FR-18, FR-19, NFR-06, NFR-07, NFR-08 |
+| 2026-12-04 | TEST-NFR-06 run on the deployed candidate `cpms-00008-wlm` (FD-01 #123): FAIL, defects D3-01 confirmed and D3-11 added | NFR-06 |
