@@ -315,9 +315,9 @@ run_cmd gcloud run deploy "$SERVICE_NAME" \
   --set-secrets "DATABASE_URL=${SECRET_DB_URL}:latest,SESSION_SECRET=${SECRET_SESSION}:latest" \
   --set-env-vars "NODE_ENV=production,TZ=Asia/Bangkok" \
   --min-instances 0 \
-  --max-instances 3 \
-  --memory 512Mi \
-  --cpu 1 \
+  --max-instances 2 \
+  --memory 2Gi \
+  --cpu 4 \
   --port 8080 \
   --project "$PROJECT_ID"
 
