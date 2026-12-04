@@ -70,7 +70,10 @@ fi
 # ------------------------------------------------------------------------------
 # 4. Point the Cloud Run service at the image and send it 100% of traffic
 # ------------------------------------------------------------------------------
-gcloud run services update "$SERVICE_NAME" --image="$DIGEST_IMAGE" --project="$PROJECT_ID" --region="$REGION" --quiet
+# D3-01/D3-11 (#124): 4 vCPU so native bcrypt hashes 20 logins in parallel; max 2 instances keeps DB connections
+# (2 x 10) under db-f1-micro's 25. Kept in step with deploy.sh step 11. 2Gi is the Cloud Run minimum for 4 vCPU.
+gcloud run services update "$SERVICE_NAME" --image="$DIGEST_IMAGE" --cpu=4 --memory=2Gi --max-instances=2 \
+  --project="$PROJECT_ID" --region="$REGION" --quiet
 # Restore 100% traffic to the new latest revision even if it was previously pinned.
 gcloud run services update-traffic "$SERVICE_NAME" --to-latest --project="$PROJECT_ID" --region="$REGION" --quiet
 

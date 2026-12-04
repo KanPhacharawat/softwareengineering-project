@@ -209,7 +209,7 @@ convenience only.
 
 ## 6. Authentication and session
 
-- Passwords: bcrypt (bcryptjs), cost 12, only hashes stored. Seed accounts get hashed at seed time.
+- Passwords: bcrypt (native `bcrypt` package, libuv thread pool), cost 10 (NFR-01 floor; was `bcryptjs` cost 12 until #124, D3-01), only hashes stored. Seed accounts get hashed at seed time.
 - Login: `POST /api/auth/login` looks up the email (lowercased), compares with bcrypt. On failure the same
   `INVALID_CREDENTIALS` message is returned for unknown email and wrong password. On success the session is
   regenerated (prevents fixation) and `userId` is stored in it.

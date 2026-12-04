@@ -1,5 +1,5 @@
 // F-01 Authentication and session: TEST-01..TEST-06 (AC-01..AC-05, NFR-01, NFR-02, NFR-04)
-import bcrypt from 'bcryptjs';
+import bcrypt from 'bcrypt';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';

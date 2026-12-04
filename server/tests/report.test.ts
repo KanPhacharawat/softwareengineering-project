@@ -1,5 +1,5 @@
 // F-10 Supervisor summary report: TEST-U10, TEST-62..TEST-66 (AC-58..AC-61, FR-18, BR-02, BR-03, NFR-02, NFR-03)
-import bcrypt from 'bcryptjs';
+import bcrypt from 'bcrypt';
 import request from 'supertest';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
