@@ -2,7 +2,7 @@
 // All demo accounts share one password, read from SEED_PASSWORD. Outside production it falls back to a
 // well-known local default so `npm test` and e2e work without setup; in production it must be set (Secret Manager).
 import { PrismaClient, Role } from '@prisma/client';
-import bcrypt from 'bcryptjs';
+import bcrypt from 'bcrypt';
 
 const LOCAL_DEFAULT_PASSWORD = 'password123';
 
@@ -18,7 +18,8 @@ function seedPassword(): string {
 }
 
 export const SEED_PASSWORD = seedPassword();
-const BCRYPT_COST = 12;
+// NFR-01 floor. 12 made 20 concurrent logins take seconds on Cloud Run (D3-01, #124).
+const BCRYPT_COST = 10;
 
 export const seedUsers = [
   { id: '00000000-0000-4000-8000-000000000001', email: 'sup1@cpms.test', name: 'Supervisor One', role: Role.SUPERVISOR },

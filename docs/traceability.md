@@ -308,3 +308,4 @@ Generated with `grep -rnoE "(it|test)\('TEST-[^']*'" server/tests web/e2e`. Test
 | 2026-11-28 | Release candidate `v0.3.0-rc.1` (`8fd20e5`, #109, PRs #118, #119) deployed as `cpms-00008-wlm`; post-deploy checks r01..r16 PASS on 2026-11-29 (PR #120) | all rows |
 | 2026-11-29 | SRS v1.3 (decisions D-16..D-19, NFR-06 measured as p97.5), matrix v3.0 (S3-05 #110) | FR-17, FR-18, FR-19, NFR-06, NFR-07, NFR-08 |
 | 2026-12-04 | TEST-NFR-06 run on the deployed candidate `cpms-00008-wlm` (FD-01 #123): FAIL, defects D3-01 confirmed and D3-11 added | NFR-06 |
+| 2026-12-04 | D3-01 and D3-11 fixed (FD-02 #124): native bcrypt cost 10, DB pools 7+3, Cloud Run 4 vCPU / max 2 instances; re-test on v1.0.0 (#128) | NFR-06, NFR-01 |

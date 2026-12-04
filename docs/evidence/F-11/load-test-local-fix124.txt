@@ -1,0 +1,20 @@
+# TEST-NFR-06 load test (F-11 #108), 2026-12-04T15:00:31.043Z
+# NOTE: local run after the #124 fix (built server, node dist/index.js, 4-core dev container, local PostgreSQL 16), NOT NFR-06 evidence.
+# Compare load-test-local-dryrun.txt (same container type, before the fix): login p97.5 8618 ms -> 294 ms.
+# bcrypt micro-benchmark, 20 concurrent compares on 4 cores (max ms): bcryptjs cost 12 = 5307, bcryptjs cost 10 = 1325,
+# native bcrypt cost 12 = 1057, native bcrypt cost 10 = 274. Deployed re-measure: #128 on v1.0.0.
+# target: http://localhost:3000
+# version: local-fix124
+# 20 connections; GET endpoints 30 s each; login capped at 200 requests
+# pass rule: p97.5 < 500 ms, 0 non-2xx, 0 errors/timeouts
+
+endpoint | requests | p50 ms | p97.5 ms | p99 ms | non-2xx | errors | result
+GET /api/auth/me | 41206 | 13 | 28 | 32 | 0 | 0 | PASS
+GET /api/teams | 31183 | 18 | 28 | 31 | 0 | 0 | PASS
+GET /api/teams/:teamId/milestones | 22421 | 26 | 39 | 42 | 0 | 0 | PASS
+GET /api/milestones/:id | 26729 | 21 | 33 | 37 | 0 | 0 | PASS
+GET /api/teams/:teamId/board | 22767 | 25 | 37 | 41 | 0 | 0 | PASS
+GET /api/reports/supervisor-summary | 30521 | 19 | 29 | 32 | 0 | 0 | PASS
+POST /api/auth/login | 200 | 273 | 294 | 302 | 0 | 0 | PASS
+
+Overall: PASS
