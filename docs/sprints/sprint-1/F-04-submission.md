@@ -6,6 +6,7 @@ Version history
 |---|---|---|
 | 1.0 | 2026-11-05 | Contract written before implementation |
 | 1.1 | 2026-11-25 | Lab 7 CR-01 (#82, #83): BR-06 v2 grace window (version 1 editable until `dueAt + 24 h`), `Submission.lateAt`, `Late` badge and grace texts, API fields `lateAt` / `editableUntil`; AC-13 superseded by AC-49; AC-50, AC-52 |
+| 1.2 | 2026-12-04 | FD-04 (#126, D3-07 D-1): `GET /api/milestones/:milestoneId` returns server-computed `canEdit` (boolean) using `canChangeSubmission`; UI uses `canEdit` instead of repeating the deadline check |
 
 Linked requirements: FR-07, FR-08, FR-09, BR-01, BR-03, BR-05, BR-06, BR-09, NFR-09. Depends on: F-03.
 
@@ -45,7 +46,7 @@ Supervisor view: the card read-only, or "No submission yet".
 
 | Method and path | Request | Success | Errors |
 |---|---|---|---|
-| GET /api/milestones/:milestoneId | none | 200 `{ "milestone": {...,"status"}, "team": {id,name}, "submission": null or {id,title,description,link,submittedBy:{id,name},submittedAt,updatedAt,feedback: null or {...}} }`; v1.1 adds `milestone.graceEndsAt` and `submission.lateAt` (ISO or `null`), `submission.editableUntil` = `dueAt + 24 h` for version 1 | 401, 404 |
+| GET /api/milestones/:milestoneId | none | 200 `{ "milestone": {...,"status"}, "team": {id,name}, "submission": null or {id,title,description,link,submittedBy:{id,name},submittedAt,updatedAt,feedback: null or {...}}, "canEdit": boolean }`; v1.1 adds `milestone.graceEndsAt` and `submission.lateAt` (ISO or `null`), `submission.editableUntil` = `dueAt + 24 h` for version 1; v1.2 adds top-level `canEdit` (`true` only for a team student when `canChangeSubmission` allows saving) | 401, 404 |
 | POST /api/milestones/:milestoneId/submission | `{ "title", "description", "link" }` | 201 `{ "submission": {...} }` | 400, 401, 403 (supervisor), 404, 409 SUBMISSION_EXISTS / SUBMISSION_LOCKED, 422 DEADLINE_PASSED |
 | PUT /api/milestones/:milestoneId/submission | same | 200 `{ "submission": {...} }` | 400, 401, 403, 404 (also when no submission yet), 409 SUBMISSION_LOCKED, 422 DEADLINE_PASSED |
 

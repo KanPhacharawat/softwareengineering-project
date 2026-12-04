@@ -139,6 +139,7 @@ export type MilestoneDetailView = {
     name: string;
   };
   submission: SubmissionView | null;
+  canEdit: boolean;
 };
 
 function toSubmissionView(
@@ -242,6 +243,7 @@ export async function getMilestoneDetail(
   now: Date = new Date(),
 ): Promise<MilestoneDetailView> {
   const milestone = await loadMilestoneInScope(user, milestoneId);
+  const current = milestone.submission ? currentState(milestone.submission, now) : null;
 
   return {
     milestone: {
@@ -251,7 +253,7 @@ export async function getMilestoneDetail(
       dueAt: milestone.dueAt.toISOString(),
       closedAt: milestone.closedAt ? milestone.closedAt.toISOString() : null,
       closedBy: milestone.closedBy,
-      status: computeMilestoneStatus(milestone, milestone.submission && currentState(milestone.submission), now),
+      status: computeMilestoneStatus(milestone, current, now),
       graceEndsAt: graceEndsAt(milestone.dueAt).toISOString(),
     },
     team: {
@@ -259,6 +261,8 @@ export async function getMilestoneDetail(
       name: milestone.team.name,
     },
     submission: milestone.submission ? toSubmissionView(milestone.submission, milestone, now) : null,
+    // D3-07 / FD-04 (#126): server is the single authority for whether the current user may create/edit a submission.
+    canEdit: user.role === Role.STUDENT && canChangeSubmission(milestone, current, now).allowed,
   };
 }
 
