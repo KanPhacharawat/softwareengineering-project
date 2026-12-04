@@ -168,13 +168,13 @@ verification has not run, so the AC is not counted as done.
 | AC-60 | F-10 | yes | TEST-64 | yes, `ab469db` | Accepted v0.3.0-rc.1 |
 | AC-61 | F-10 | yes | TEST-65, TEST-66 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r13, r16) |
 | AC-62 | F-10 | yes | TEST-E2E-10 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r12, r13) |
-| AC-63 | F-11 | yes (script) | TEST-NFR-06 | **yes, FAIL**: `cpms-00008-wlm` 4 Dec 2026, 5 of 7 endpoints over 500 ms (D3-01, D3-11) | Tested, failed (fix #124, re-test #128) |
+| AC-63 | F-11 | yes (script) | TEST-NFR-06 | **no (ran, FAIL)**: `cpms-00008-wlm` 4 Dec 2026, 5 of 7 endpoints over 500 ms (D3-01, D3-11) | Tested, failed (fix #124, re-test #128) |
 | AC-64 | F-11 | yes | TEST-67, TEST-68 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r14) |
 | AC-65 | F-11 | yes | TEST-69, TEST-70 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r13) |
 | AC-66 | F-11 | yes | TEST-SEC-01 | **in part**: scan green on PR and deploy CI runs; planted-secret red run only local | Tested in part |
 | AC-67 | F-11 | no (record) | TEST-REG-01 | **no**: final candidate | Planned (12 Dec) |
 
-Totals: 67 AC. 51 Accepted in v0.1.0 / v0.2.0 (AC-13 superseded), 12 Sprint 3 AC Accepted in v0.3.0-rc.1, 1 Tested in part (AC-66), 1 Implemented (AC-63), 1 Planned (AC-67). Details and owners: [sprints/sprint-3/status.md](sprints/sprint-3/status.md).
+Totals: 67 AC. 51 Accepted in v0.1.0 / v0.2.0 (AC-13 superseded), 12 Sprint 3 AC Accepted in v0.3.0-rc.1, 1 Tested in part (AC-66), 1 Tested, failed (AC-63), 1 Planned (AC-67). Details and owners: [sprints/sprint-3/status.md](sprints/sprint-3/status.md).
 
 ## Test index (actual names in code)
 
