@@ -1,6 +1,6 @@
 # System-Level Software Design Specification (SDS)
 
-Product: Course Project Management System (CPMS). Version 1.2, 2026-11-26 (Sprint 2 baseline, S2-09 #75: F-06/F-07/F-08 data model, endpoints, error codes, migration list; matches release v0.2.0). Version 1.1, 2026-11-25 (Lab 7 CR-01, #83: `Submission.lateAt`, `DEADLINE_PASSED` = grace end for version 1). Version 1.0, 2026-11-05.
+Product: Course Project Management System (CPMS). Version 1.3, 2026-11-29 (D2 baseline, S3-05 #110: F-09 board and F-10 report modules, routes and endpoints, F-11 failure handling and CI secret scan, delivery as built; matches release candidate v0.3.0-rc.1). Version 1.2, 2026-11-26 (Sprint 2 baseline, S2-09 #75: F-06/F-07/F-08 data model, endpoints, error codes, migration list; matches release v0.2.0). Version 1.1, 2026-11-25 (Lab 7 CR-01, #83: `Submission.lateAt`, `DEADLINE_PASSED` = grace end for version 1). Version 1.0, 2026-11-05.
 
 ## 1. Architecture and stack
 
@@ -18,7 +18,7 @@ flowchart LR
 |---|---|---|
 | UI | React 19, Vite, React Router, TypeScript | Screens, navigation, client-side form hints, loading/empty/error states. Holds no authority: it only displays what the API allows. |
 | API / application | Node.js 22, Express 5, TypeScript, zod, express-session | Authentication, authorization, input validation, business rules, error mapping. |
-| Domain rules | Pure TypeScript module `server/src/domain` | Deadline, lock and validation rules as pure functions so they can be unit tested without a database. |
+| Domain rules | Pure TypeScript module `server/src/domain` | Deadline, lock and validation rules as pure functions so they can be unit tested without a database. Sprint 3: `board.ts` (`buildProgressBoard`, `summarizeProgress`, F-09) and `report.ts` (`buildTeamReportRow`, `buildSupervisorReport`, F-10) group and count milestones using the existing `computeMilestoneStatus`. |
 | Data | PostgreSQL 16, Prisma ORM 6 (schema + migrations) | Persistence, foreign keys, unique constraints (one submission per milestone, one feedback per submission). |
 
 Why this stack: TypeScript on both sides keeps one language for the pair; Express is small enough to show
@@ -76,7 +76,8 @@ erDiagram
 | session | sid, sess (json), expire | Managed by connect-pg-simple, created by migration. |
 
 Sprint 2 added `SubmissionVersion`, `RevisionRequest`, `Grade`, `Milestone.closedAt/closedById`,
-`Feedback.versionId` and `Submission.currentVersion` (v0.2.0); Lab 7 added `Submission.lateAt`.
+`Feedback.versionId` and `Submission.currentVersion` (v0.2.0); Lab 7 added `Submission.lateAt`. Sprint 3 (v0.3.0-rc.1)
+adds **no table and no migration**: the F-09 board and F-10 report are read-only and derive every value from these rows.
 
 Migrations in order (all in `server/prisma/migrations`, applied by `prisma migrate deploy`; v0.2.0 applied the
 last five on production, rehearsed on a copy of the main schema with Sprint 1 rows in
@@ -105,12 +106,16 @@ with fixed IDs and emails. Tests use a separate database (`cpms_test`) that is r
 | `/login` | Login form | public |
 | `/` | My teams: student sees own team, supervisor sees assigned teams | both |
 | `/teams/:teamId` | Team page: members and milestones with status badge; supervisor sees "New milestone" form | both (scoped) |
-| `/milestones/:milestoneId` | Milestone detail: submission (form for student when editable), feedback (form for supervisor) | both (scoped) |
+| `/milestones/:milestoneId` | Milestone detail: submission (form for student when editable), feedback (form for supervisor); revision request, resubmit, history, edit/close and grade (Sprint 2) | both (scoped) |
+| `/teams/:teamId/board` | F-09 progress board: summary tiles and five status columns of milestone cards (Closed and Late badges, version, score); opened from **Progress board** on the team page | both (scoped, same view) |
+| `/reports` | F-10 supervisor summary report: overall tiles and one row per assigned team with links to the team and its board; **Reports** link in the top bar for supervisors only | supervisor (student sees the 403 error state) |
 
 Shared behaviour: a top bar shows the current user's name, role and a Logout button. Every page that loads data
 shows a loading indicator, an empty state ("No milestones yet") and an error banner with the API's message.
 Forms disable the submit button while sending and show field errors returned by the API (`fields`) under each
-input. A 401 from any call sends the user to `/login`. A 404 shows "Not found or you do not have access".
+input, linked with `aria-describedby` (`<inputId>-error`, F-11). Loading skeletons carry `aria-busy="true"`. A failed GET
+shows the error state with **Try again** only for a network error or a 5xx (F-11, D-19); a 403 or 404 shows its message
+without retry. A 401 from any call sends the user to `/login`. A 404 shows "Not found or you do not have access".
 Dates are shown in Asia/Bangkok time.
 
 ## 4. API conventions
@@ -171,6 +176,13 @@ Sprint 2 endpoints (release v0.2.0):
 | POST | /api/milestones/:milestoneId/close | F-07 | Supervisor |
 | PUT | /api/submissions/:submissionId/grade | F-08 (create or change) | Supervisor |
 
+Sprint 3 endpoints (release candidate v0.3.0-rc.1, read-only, no request body):
+
+| Method | Path | Feature | Role |
+|---|---|---|---|
+| GET | /api/teams/:teamId/board | F-09 (`{ team, summary, columns }`) | team student or assigned supervisor (others 404) |
+| GET | /api/reports/supervisor-summary | F-10 (`{ overall, teams }`) | Supervisor (student 403) |
+
 Operations: `GET /api/health` (liveness) and `GET /api/ready` (database check, Lab 5 CH-02) are public.
 
 ## 5. Roles, permissions and ownership
@@ -187,8 +199,8 @@ Operations: `GET /api/health` (liveness) and `GET /api/ready` (database check, L
 | Record feedback | no (403) | yes | assigned team only |
 | Request revision (F-06), grade (F-08) | no (403) | yes | assigned team only |
 | Resubmit (F-06) | yes | no (403) | own team |
-| Progress board (S3) | yes | yes | team scope |
-| Summary report (S3) | no | yes | assigned teams |
+| Progress board (F-09) | yes | yes | team scope; same body for both roles; outside scope 404 |
+| Summary report (F-10) | no (403) | yes | only teams with `supervisorId = user.id` |
 
 Scope rule implementation: every service call first resolves the team of the target record, then checks
 `isMember(user, team)` for students or `team.supervisorId === user.id` for supervisors. Out-of-scope records
@@ -197,7 +209,7 @@ convenience only.
 
 ## 6. Authentication and session
 
-- Passwords: bcrypt (bcryptjs), cost 12, only hashes stored. Seed accounts get hashed at seed time.
+- Passwords: bcrypt (native `bcrypt` package, libuv thread pool), cost 10 (NFR-01 floor; was `bcryptjs` cost 12 until #124, D3-01), only hashes stored. Seed accounts get hashed at seed time.
 - Login: `POST /api/auth/login` looks up the email (lowercased), compares with bcrypt. On failure the same
   `INVALID_CREDENTIALS` message is returned for unknown email and wrong password. On success the session is
   regenerated (prevents fixation) and `userId` is stored in it.
@@ -221,7 +233,7 @@ convenience only.
 `.env.example` documents these with placeholder values; `.env` is git-ignored. The browser bundle contains no
 secrets; it calls the API on the same origin.
 
-Planned GCP deployment (Lab 5):
+GCP deployment as built (Lab 5, used for v0.2.0 and v0.3.0-rc.1):
 
 ```mermaid
 flowchart LR
@@ -233,6 +245,17 @@ flowchart LR
   SM[Secret Manager] --> Run
 ```
 
-- Image: multi-stage Dockerfile, builds `web` and `server`, runs `prisma migrate deploy` then `node dist/index.js`.
+- CI (`.github/workflows/ci-docker.yml`, job `test-and-docker`) on every PR to `staging`/`main`: pinned gitleaks secret
+  scan over the full history (F-11, NFR-08), deploy-script offline tests, migrate + seed a throw-away PostgreSQL, server
+  tests, typecheck, build, Docker build.
+- Deploy (`.github/workflows/deploy.yml`) on push to `main`: re-runs `test-and-docker`, logs in to Google Cloud with
+  Workload Identity Federation (no key), builds and pushes `cpms:<full commit SHA>` to Artifact Registry, then
+  `deploy/release.sh` pins the image digest, runs the Cloud Run job `cpms-migrate` (`prisma migrate deploy` + seed
+  upsert) and only if it succeeds updates the service `cpms`; `deploy/smoke_test.py` checks `/api/health`, `/api/ready`
+  and `/` (login only when `SMOKE_EMAIL`/`SMOKE_PASSWORD` are set). Rollback = run the workflow with an older image tag
+  (no migration).
+- Image: multi-stage Dockerfile, builds `web` and `server`, runs `node dist/index.js` on port 8080 as user `node`;
+  migrations run in the separate `cpms-migrate` job, not at container start.
 - Durable storage: Cloud SQL (PostgreSQL 16); Cloud Run instances are stateless because sessions live in the DB.
-- Secrets: DATABASE_URL and SESSION_SECRET from Secret Manager.
+- Secrets: DATABASE_URL, SESSION_SECRET and SEED_PASSWORD from Secret Manager; deploy settings (GCP_PROJECT_ID,
+  GCP_REGION, WIF_PROVIDER, WIF_SERVICE_ACCOUNT) are variables of the GitHub `demo` environment, not secrets in Git.

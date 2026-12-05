@@ -211,6 +211,8 @@ run_cmd gcloud projects add-iam-policy-binding "$PROJECT_ID" \
 #       must be the same value (checked by test_deploy_stub.sh). Never echo it.
 #    CHANGE ME: the URL format below is PostgreSQL + Prisma specific
 #       (host=/cloudsql/... unix socket, schema=public, connection_limit=3).
+#       The server overrides the Prisma pool to connection_limit=7 at runtime (server/src/db.ts, D3-11 #124);
+#       the value 3 here is kept to match the existing Cloud Run secret.
 # ==============================================================================
 if [ "$DRY_RUN" = "1" ]; then
   run_cmd gcloud secrets describe "$SECRET_DB_URL" --project "$PROJECT_ID"
@@ -315,9 +317,9 @@ run_cmd gcloud run deploy "$SERVICE_NAME" \
   --set-secrets "DATABASE_URL=${SECRET_DB_URL}:latest,SESSION_SECRET=${SECRET_SESSION}:latest" \
   --set-env-vars "NODE_ENV=production,TZ=Asia/Bangkok" \
   --min-instances 0 \
-  --max-instances 3 \
-  --memory 512Mi \
-  --cpu 1 \
+  --max-instances 2 \
+  --memory 2Gi \
+  --cpu 4 \
   --port 8080 \
   --project "$PROJECT_ID"
 

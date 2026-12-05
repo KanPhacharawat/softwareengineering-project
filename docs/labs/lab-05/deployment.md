@@ -214,7 +214,9 @@ migration; the database is not rolled back).
 | A: deploy workflow | #38 | `cd48e2e14b12e0aef0541cb3ecb57a6a1f362551` | [43714413857](https://github.com/KanPhacharawat/softwareengineering-project/actions/runs/43714413857) | `sha256:b46204a1...` |
 | B: visible change (login page note, PR #39) | #40 | `a11fdc0a06c993a6ca5d372a06fc02332b17cbc0` | [43715758117](https://github.com/KanPhacharawat/softwareengineering-project/actions/runs/43715758117) | `sha256:765d4684...` |
 | Rollback to A | manual run | `cd48e2e...` | [43719428740](https://github.com/KanPhacharawat/softwareengineering-project/actions/runs/43719428740) | `sha256:b46204a1...` |
-| Roll forward to B (running now) | manual run | `a11fdc0...` | [43719708355](https://github.com/KanPhacharawat/softwareengineering-project/actions/runs/43719708355) | `sha256:765d4684...` |
+| Roll forward to B | manual run | `a11fdc0...` | [43719708355](https://github.com/KanPhacharawat/softwareengineering-project/actions/runs/43719708355) | `sha256:765d4684...` |
+| `v0.2.0` (Sprint 2, revision `cpms-00007-7sf`) | #96 | `4b4b7e058a70ca0c8b25d8b8c4b9ea0a519232e1` | [45676139537](https://github.com/KanPhacharawat/softwareengineering-project/actions/runs/45676139537) | `sha256:6fc6cd1e...` |
+| `v0.3.0-rc.1` (D2 candidate, revision `cpms-00008-wlm`, running now) | #119 | `8fd20e5acb8fdf3a4f7dee3532d5477e9e25658d` | [46157822479](https://github.com/KanPhacharawat/softwareengineering-project/actions/runs/46157822479) | `sha256:44b6e08f...` |
 
 ## Persistence and rollback (Episode 8)
 

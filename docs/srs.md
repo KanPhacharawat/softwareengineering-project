@@ -2,13 +2,14 @@
 
 Product: Course Project Management System (CPMS)
 Theme: 6, Course Project Management System
-Version: 1.2, 2026-11-26 (Sprint 2 baseline revision, S2-09 #75). Version 1.1, 2026-11-25 (Lab 7 CR-01: BR-06 grace window). Baseline 1.0, 2026-11-05
+Version: 1.3, 2026-11-29 (D2 baseline, S3-05 #110: Sprint 3 decisions D-16 to D-19, NFR-06 verification rule). Version 1.2, 2026-11-26 (Sprint 2 baseline revision, S2-09 #75). Version 1.1, 2026-11-25 (Lab 7 CR-01: BR-06 grace window). Baseline 1.0, 2026-11-05
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
 | 1.0 | 2026-11-05 | Initial baseline for Deliverable 1 | Project launch |
 | 1.1 | 2026-11-25 | BR-06 v2: 24-hour late submission grace window, late time stored (D-10) | Lab 7 CR-01 (#82, #83), approved by the team in PR #90 |
 | 1.2 | 2026-11-26 | Sprint 2 baseline revision: BR-07, BR-08, BR-10, BR-11, BR-12, BR-13 reworded to the contracts; decisions D-11 to D-15 | F-06/F-07/F-08 contract decisions (#63, #64, #66), released in v0.2.0 (S2-09 #75) |
+| 1.3 | 2026-11-29 | Sprint 3 baseline revision: decisions D-16 to D-19 (board, report, failure handling, NFR-06 measurement); FR-17 to FR-19 and NFR-06 to NFR-08 wording unchanged | F-09/F-10/F-11 contracts (#103, #104, #105), in release candidate v0.3.0-rc.1 (S3-05 #110) |
 
 ## 1. Stakeholder problem and context
 
@@ -30,8 +31,8 @@ assignments are prepared by course staff before the semester and loaded as seed 
 
 | Actor | Responsibilities | Access scope |
 |---|---|---|
-| Student | Member of exactly one team. Views the team's milestones, submits and edits the team's work before the deadline, reads the supervisor's feedback and grades, resubmits after a revision request (Sprint 2). | Own team only |
-| Supervisor | Assigned to one or more teams. Creates milestones for assigned teams, reviews submissions, records feedback, requests revisions, closes milestones and grades (Sprint 2), views reports (Sprint 3). | Assigned teams only |
+| Student | Member of exactly one team. Views the team's milestones, submits and edits the team's work before the deadline, reads the supervisor's feedback and grades, resubmits after a revision request (Sprint 2), views the team's progress board and summary (Sprint 3). | Own team only |
+| Supervisor | Assigned to one or more teams. Creates milestones for assigned teams, reviews submissions, records feedback, requests revisions, closes milestones and grades (Sprint 2), views the progress board of each assigned team and the summary report (Sprint 3). | Assigned teams only |
 | Course staff (offline) | Prepares accounts, teams, membership and supervisor assignment as seed data. Not a system user in this product. | n/a |
 
 ## 3. Scope
@@ -108,9 +109,9 @@ Explicit exclusions:
 | NFR-03 | Authorization is enforced on the backend: a forbidden role operation returns 403; a resource of another team returns 404 without its data. | API tests for each role/ownership restriction | 1 |
 | NFR-04 | Sessions use an httpOnly, SameSite=Lax cookie (Secure in production), expire after 8 hours of inactivity, and are destroyed on logout so the old cookie is rejected. | API test reuses cookie after logout; config review | 1 |
 | NFR-05 | All domain data is stored in PostgreSQL through versioned migrations and survives an application restart or redeployment. | Integration tests on real DB; restart check in Lab 5 | 1 (design), 2 (Lab 5 deploy check) |
-| NFR-06 | With 20 concurrent users on the seed dataset, 95% of API requests complete in under 500 ms on the deployed instance. | Load test script (autocannon) against deployment | 3 |
-| NFR-07 | Every data screen shows explicit loading, empty and error states, and form errors appear next to the field. | E2E checks + UAT checklist | 1 (core screens), 3 (all) |
-| NFR-08 | All configuration (database URL, session secret, port) comes from environment variables; no secret is committed to Git or shipped to the browser. | Repo secret scan + review checklist; Docker run in Lab 5 | 1 |
+| NFR-06 | With 20 concurrent users on the seed dataset, 95% of API requests complete in under 500 ms on the deployed instance. | Load test script (autocannon, `npm run load-test`) against the deployment; autocannon reports p97.5, so the pass rule is p97.5 < 500 ms per endpoint with 0 non-2xx (stricter than p95, D-18) | 3 |
+| NFR-07 | Every data screen shows explicit loading, empty and error states, and form errors appear next to the field. | E2E checks (TEST-67, TEST-68, TEST-70) + screen inventory + UAT checklist | 1 (core screens), 3 (all) |
+| NFR-08 | All configuration (database URL, session secret, port) comes from environment variables; no secret is committed to Git or shipped to the browser. | Repo secret scan (CI gitleaks step since F-11, manual MC-01 at release) + review checklist; Docker run in Lab 5 | 1 (CI gate in 3) |
 | NFR-09 | Concurrent submit requests for the same team and milestone never store more than one submission (database unique constraint). | Integration test with parallel requests | 1 |
 
 ## 7. Assumptions
@@ -141,3 +142,7 @@ Explicit exclusions:
 | D-13 | How does a revision request show in the milestone status? (F-06) | New status `REVISION_REQUESTED`. After the resubmission the status is `SUBMITTED` again; after an expired request it returns to `FEEDBACK_GIVEN`. Closed is a separate flag, not a status. | 2026-11-21 |
 | D-14 | Who is "the submitter" when a teammate edits? (#55, Lab 6 UAT UF-03) | `createdBy` = original submitter, never changes. `submittedBy` = last saved by (AC-16 unchanged). Each resubmitted version stores its own submitter. | 2026-11-19 |
 | D-15 | How many revision rounds? (F-06) | Not limited: each version can get one feedback and one revision request, until the submission is graded or the milestone is closed. | 2026-11-21 |
+| D-16 | What does the progress board show, and to whom? (F-09, FR-17, FR-19) | Read-only view of the team's milestones in five fixed status columns (`OPEN`, `SUBMITTED`, `REVISION_REQUESTED`, `FEEDBACK_GIVEN`, `MISSED`) from the existing status rule, plus a summary (counts, closed, graded, average score to 1 decimal). Closed is a badge, not a column. Team students and the assigned supervisor see the same board; anyone else gets 404. No new table. | 2026-11-27 |
+| D-17 | Who sees the summary report, and how is the average computed? (F-10, FR-18) | Supervisor only: a student gets 403, a supervisor sees only assigned teams. One row per team (submitted, late, missing, feedback pending, revision requested, closed, graded, average) and an overall row whose average is weighted over all graded milestones, not an average of team averages. Read-only. | 2026-11-27 |
+| D-18 | How is NFR-06 measured? (F-11) | `npm run load-test` (autocannon, 20 connections) on the deployed candidate, GET endpoints and login only, no domain data written. Pass = p97.5 < 500 ms, 0 non-2xx, 0 errors per endpoint. A failing result is recorded as a defect, not re-defined; bcrypt cost is not lowered below NFR-01 to pass. | 2026-11-27 |
+| D-19 | What does the user see on a failure? (F-11, NFR-07) | Unexpected errors return a fixed generic 500 body with no stack or internal message. A failed data screen shows **Try again** only for a network error or a 5xx; 403 and 404 keep their message without retry. Server field errors appear under the input and are linked with `aria-describedby`. | 2026-11-27 |

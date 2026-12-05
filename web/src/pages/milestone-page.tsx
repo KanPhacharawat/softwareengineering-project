@@ -90,11 +90,10 @@ function MilestoneDetailContent({
 
   const isStudent = user?.role === 'STUDENT';
   const isClosed = milestone.closedAt !== null;
-  // F-06: the server gives the edit window of the current version (revision due for v >= 2), so the browser does not recompute it
-  // Lab 7 BR-06 v2: version 1 stays editable until graceEndsAt (dueAt + 24 h); v >= 2 uses editableUntil (revision due)
-  const deadlinePassed = Date.now() >= new Date(submission?.editableUntil ?? milestone.graceEndsAt).getTime();
-  const inGrace = !deadlinePassed && (submission?.currentVersion ?? 1) === 1 && Date.now() >= new Date(milestone.dueAt).getTime();
-  const canEdit = isStudent && !isClosed && !deadlinePassed && !submission?.feedback;
+  // D3-07 / FD-04 (#126): server computes canEdit using the same rule as POST/PUT, removing duplicate client deadline checks.
+  const canEdit = detail.canEdit;
+  const deadlinePassed = isStudent ? !isClosed && !submission?.feedback && !canEdit : milestone.status === 'MISSED';
+  const inGrace = canEdit && (submission?.currentVersion ?? 1) === 1 && Date.now() >= new Date(milestone.dueAt).getTime();
   const canResubmit = isStudent && !isClosed && submission?.revisionRequest?.status === 'OPEN';
 
   async function handleConfirmClose() {

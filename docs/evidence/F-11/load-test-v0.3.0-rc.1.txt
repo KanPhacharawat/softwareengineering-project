@@ -1,0 +1,24 @@
+# TEST-NFR-06 load test (F-11 #108), 2026-12-04T14:50:01.388Z
+# NOTE: FD-01 #123 deployed run. Revision cpms-00008-wlm (v0.3.0-rc.1, confirmed in the Cloud Run console by Kan).
+# Script from origin/staging 4c703fd. Client: Kan's Windows 10 PC (Node v24.14.1) on home internet in Thailand (wired LAN to the home router), so latencies include the network round trip.
+# Account: sup1@cpms.test (seed password from Secret Manager, typed as an env var, not stored).
+# Negative checks on the same day: LOAD_TEST_URL unset -> "Missing env: LOAD_TEST_URL", exit 2;
+# wrong password -> "Login failed (401)", exit 2 (no load sent).
+# target: https://cpms-wpsgfzameq-as.a.run.app
+# version: v0.3.0-rc.1
+# 20 connections; GET endpoints 30 s each; login capped at 200 requests
+# pass rule: p97.5 < 500 ms, 0 non-2xx, 0 errors/timeouts
+
+endpoint | requests | p50 ms | p97.5 ms | p99 ms | non-2xx | errors | result
+GET /api/auth/me | 6107 | 91 | 223 | 304 | 0 | 0 | PASS
+GET /api/teams | 4680 | 114 | 359 | 421 | 0 | 0 | PASS
+GET /api/teams/:teamId/milestones | 1908 | 219 | 1502 | 1742 | 0 | 0 | FAIL
+GET /api/milestones/:id | 896 | 509 | 1988 | 2491 | 11 | 0 | FAIL
+GET /api/teams/:teamId/board | 494 | 1219 | 2764 | 3741 | 1 | 0 | FAIL
+GET /api/reports/supervisor-summary | 618 | 967 | 2021 | 2257 | 0 | 0 | FAIL
+POST /api/auth/login | 192 | 1768 | 9319 | 9873 | 9 | 16 | FAIL
+
+Overall: FAIL
+
+Saved docs/evidence/F-11/load-test-v0.3.0-rc.1.txt
+exit=1
