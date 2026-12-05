@@ -1,0 +1,49 @@
+# FD-04 red (D3-07 #126), TEST-72 before server canEdit implementation, 2026-12-04T16:31:23Z
+# cmd: cd server && npx vitest run tests/milestones.test.ts
+
+ RUN  v4.0.18 /softwareengineering-project/server
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "cpms_test", schema "public" at "localhost:5433"
+9 migrations found in prisma/migrations
+No pending migrations to apply.
+
+ ❯ tests/milestones.test.ts (12 tests | 1 failed) 593ms
+     ✓ validates title lengths: rejects 2 chars, accepts 3..120, rejects 121 3ms
+     ✓ validates dueAt: rejects past and equal date, accepts future date 1ms
+     ✓ validates description: optional, allows empty, allows up to 2000 chars, rejects >2000 0ms
+     ✓ computes milestone status: OPEN, MISSED, SUBMITTED, FEEDBACK_GIVEN 0ms
+     ✓ Sup1 creates a milestone for Team Alpha with future dueAt; returns 201; S1 sees it with status OPEN 73ms
+     ✓ rejects past due date with 400 VALIDATION_ERROR and does not store it 28ms
+     ✓ rejects title too short (2 chars) with 400 VALIDATION_ERROR and does not store it 23ms
+     ✓ rejects title too long (121 chars) with 400 VALIDATION_ERROR and does not store it 22ms
+     ✓ rejects description > 2000 chars with 400 VALIDATION_ERROR and does not store it 20ms
+     ✓ Sup1 cannot create a milestone for Team Gamma 18ms
+     ✓ S1 posting a milestone to Alpha returns 403 FORBIDDEN 20ms
+     × returns canEdit true before due + 24 h (including grace window), false after due + 24 h, false after feedback, false when closed, and false for supervisor 133ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/milestones.test.ts > TEST-72 (D3-07, FD-04 #126) GET /api/milestones/:id returns server-computed canEdit > returns canEdit true before due + 24 h (including grace window), false after due + 24 h, false after feedback, false when closed, and false for supervisor
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected: 
+true
+
++ Received: 
+undefined
+
+ ❯ tests/milestones.test.ts:224:74
+    222| 
+    223|     // Student S1 checks
+    224|     expect((await get(`/api/milestones/${openMs.id}`, s1)).body.canEdi…
+       |                                                                          ^
+    225|     expect((await get(`/api/milestones/${graceMs.id}`, s1)).body.canEd…
+    226|     expect((await get(`/api/milestones/${expiredMs.id}`, s1)).body.can…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  23:31:23
+   Duration  6.25s (transform 338ms, setup 61ms, import 852ms, tests 593ms, environment 0ms)

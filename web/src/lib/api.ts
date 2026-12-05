@@ -204,6 +204,8 @@ export type MilestoneDetail = {
   milestone: Milestone;
   team: { id: string; name: string };
   submission: Submission | null;
+  /** D3-07 / FD-04 (#126): server-computed authority for whether the current user may create/edit a submission. */
+  canEdit: boolean;
 };
 
 export function formatBangkokDateTime(isoString: string): string {
