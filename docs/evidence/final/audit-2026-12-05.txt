@@ -1,0 +1,133 @@
+# FD-05 Dependency audit before/after (D3-10 Vitest update + D-4 review, #127), 2026-12-05
+# Base commit: origin/staging 56b11bf
+# Changes: server vitest ~4.0.18 -> ~4.1.12 (`@vitest/mocker` 4.1.12); `cross-spawn` patched via `npm audit fix` (dev-only).
+# D-4 (4 high in Prisma CLI `@prisma/config` -> `deepmerge-ts` + `effect`): still requires breaking major upgrade to `prisma@7.10.1`.
+# Build/migrate tooling only, not in the HTTP request path; kept as accepted debt until Prisma 7 upgrade after Final Delivery.
+
+=== BEFORE: npm audit (56b11bf) ===
+# npm audit report
+
+@vitest/mocker  <=4.1.11
+Severity: moderate
+Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock - https://github.com/advisories/GHSA-82fw-gwwq-j7x9
+Vitest: Code injection via unauthenticated manual mock registration - https://github.com/advisories/GHSA-qxg6-89mg-rqv8
+fix available via `npm audit fix --force`
+Will install vitest@4.1.12, which is outside the stated dependency range
+node_modules/vitest/node_modules/@vitest/mocker
+  vitest  2.1.0-beta.1 - 4.1.10
+  Depends on vulnerable versions of @vitest/mocker
+  node_modules/vitest
+
+cross-spawn  7.0.0 - 7.1.0
+Severity: critical
+cross-spawn: Command injection on Windows when spawning batch files - https://github.com/advisories/GHSA-ghv9-86vm-4v8m
+cross-spawn: Argument injection on Windows via backslashes before a double quote - https://github.com/advisories/GHSA-m6qr-m48x-3xhh
+cross-spawn: Command injection on Windows when the command is not a plain program name or path - https://github.com/advisories/GHSA-w3gc-668g-rf8f
+fix available via `npm audit fix`
+node_modules/cross-spawn
+
+deepmerge-ts  <8.0.0
+Severity: high
+DeepmergeTS has stack exhaustion when merging recursive object graphs - https://github.com/advisories/GHSA-ggr8-5vv4-36mx
+fix available via `npm audit fix --force`
+Will install prisma@7.10.1, which is a breaking change
+node_modules/deepmerge-ts
+  @prisma/config  >=6.13.0-dev.1
+  Depends on vulnerable versions of deepmerge-ts
+  Depends on vulnerable versions of effect
+  node_modules/@prisma/config
+    prisma  6.13.0-dev.1 - 7.10.0 || 7.11.0-dev.1 - 8.1.0-dev.4
+    Depends on vulnerable versions of @prisma/config
+    node_modules/prisma
+
+effect  <=3.22.0
+Severity: high
+Effect: ReDoS in Schema.TemplateLiteral compiled regex - https://github.com/advisories/GHSA-7589-6fvf-x4pw
+fix available via `npm audit fix --force`
+Will install prisma@7.10.1, which is a breaking change
+node_modules/effect
+
+
+7 vulnerabilities (1 moderate, 4 high, 2 critical)
+exit=1
+
+=== BEFORE: npm audit --omit=dev (56b11bf) ===
+# npm audit report
+
+deepmerge-ts  <8.0.0
+Severity: high
+DeepmergeTS has stack exhaustion when merging recursive object graphs - https://github.com/advisories/GHSA-ggr8-5vv4-36mx
+fix available via `npm audit fix --force`
+Will install prisma@7.10.1, which is a breaking change
+node_modules/deepmerge-ts
+  @prisma/config  >=6.13.0-dev.1
+  Depends on vulnerable versions of deepmerge-ts
+  Depends on vulnerable versions of effect
+  node_modules/@prisma/config
+    prisma  6.13.0-dev.1 - 7.10.0 || 7.11.0-dev.1 - 8.1.0-dev.4
+    Depends on vulnerable versions of @prisma/config
+    node_modules/prisma
+
+effect  <=3.22.0
+Severity: high
+Effect: ReDoS in Schema.TemplateLiteral compiled regex - https://github.com/advisories/GHSA-7589-6fvf-x4pw
+fix available via `npm audit fix --force`
+Will install prisma@7.10.1, which is a breaking change
+node_modules/effect
+
+4 high severity vulnerabilities
+exit=1
+
+=== AFTER: npm audit (vitest ~4.1.12 + cross-spawn patched) ===
+# npm audit report
+
+deepmerge-ts  <8.0.0
+Severity: high
+DeepmergeTS has stack exhaustion when merging recursive object graphs - https://github.com/advisories/GHSA-ggr8-5vv4-36mx
+fix available via `npm audit fix --force`
+Will install prisma@7.10.1, which is a breaking change
+node_modules/deepmerge-ts
+  @prisma/config  >=6.13.0-dev.1
+  Depends on vulnerable versions of deepmerge-ts
+  Depends on vulnerable versions of effect
+  node_modules/@prisma/config
+    prisma  6.13.0-dev.1 - 7.10.0 || 7.11.0-dev.1 - 8.1.0-dev.4
+    Depends on vulnerable versions of @prisma/config
+    node_modules/prisma
+
+effect  <=3.22.0
+Severity: high
+Effect: ReDoS in Schema.TemplateLiteral compiled regex - https://github.com/advisories/GHSA-7589-6fvf-x4pw
+fix available via `npm audit fix --force`
+Will install prisma@7.10.1, which is a breaking change
+node_modules/effect
+
+4 high severity vulnerabilities
+exit=1
+
+=== AFTER: npm audit --omit=dev ===
+# npm audit report
+
+deepmerge-ts  <8.0.0
+Severity: high
+DeepmergeTS has stack exhaustion when merging recursive object graphs - https://github.com/advisories/GHSA-ggr8-5vv4-36mx
+fix available via `npm audit fix --force`
+Will install prisma@7.10.1, which is a breaking change
+node_modules/deepmerge-ts
+  @prisma/config  >=6.13.0-dev.1
+  Depends on vulnerable versions of deepmerge-ts
+  Depends on vulnerable versions of effect
+  node_modules/@prisma/config
+    prisma  6.13.0-dev.1 - 7.10.0 || 7.11.0-dev.1 - 8.1.0-dev.4
+    Depends on vulnerable versions of @prisma/config
+    node_modules/prisma
+
+effect  <=3.22.0
+Severity: high
+Effect: ReDoS in Schema.TemplateLiteral compiled regex - https://github.com/advisories/GHSA-7589-6fvf-x4pw
+fix available via `npm audit fix --force`
+Will install prisma@7.10.1, which is a breaking change
+node_modules/effect
+
+4 high severity vulnerabilities
+exit=1
