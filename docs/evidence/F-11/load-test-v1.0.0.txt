@@ -1,0 +1,33 @@
+# TEST-NFR-06 load test (F-11 #108), 2026-12-05T11:48:58.531Z
+# NOTE: FD-06 #128 re-test on the final release. Revision cpms-00010-zxr (v1.0.0, image cpms:8dbafcc, 4 vCPU / 2Gi / max 2 instances), run about 8 min after the RS-01 restart.
+# Script from v1.0.0 8dbafcc (separate worktree). Client: Kan's Windows 10 Pro PC (Node v24.14.1) on home internet in Thailand, wired LAN to the home router (same as the 4 Dec rc.1 run), so latencies include the network round trip.
+# Account: sup1@cpms.test (seed password typed at a hidden prompt into an env var, removed after the run, not stored).
+# target: https://cpms-wpsgfzameq-as.a.run.app
+# version: v1.0.0
+# 20 connections; GET endpoints 30 s each; login capped at 200 requests
+# pass rule: p97.5 < 500 ms, 0 non-2xx, 0 errors/timeouts
+
+endpoint | requests | p50 ms | p97.5 ms | p99 ms | non-2xx | errors | result
+GET /api/auth/me | 10403 | 55 | 80 | 89 | 0 | 0 | PASS
+GET /api/teams | 6086 | 72 | 492 | 499 | 0 | 0 | PASS
+GET /api/teams/:teamId/milestones | 486 | 1209 | 2253 | 2494 | 0 | 0 | FAIL
+GET /api/milestones/:id | 967 | 501 | 1484 | 1741 | 0 | 0 | FAIL
+GET /api/teams/:teamId/board | 542 | 1002 | 1995 | 2238 | 0 | 0 | FAIL
+GET /api/reports/supervisor-summary | 651 | 764 | 1746 | 2136 | 0 | 0 | FAIL
+POST /api/auth/login | 200 | 507 | 745 | 752 | 0 | 0 | FAIL
+
+Overall: FAIL
+
+Saved docs/evidence/F-11/load-test-v1.0.0.txt
+exit=1
+
+# Compared with v0.3.0-rc.1 (load-test-v0.3.0-rc.1.txt, 4 Dec, cpms-00008-wlm), p97.5 ms / non-2xx+errors:
+#   login            9319 / 25  ->  745 / 0   (D3-01 improved, still above 500 ms)
+#   milestone detail 1988 / 11  -> 1484 / 0
+#   board            2764 / 1   -> 1995 / 0
+#   supervisor sum.  2021 / 0   -> 1746 / 0
+#   milestones list  1502 / 0   -> 2253 / 0   (worse; 486 requests vs 1908)
+#   auth/me, teams   PASS       -> PASS
+# All non-2xx and errors are gone, but 5 of 7 endpoints still miss the target. D3-01 and D3-11 stay open as known
+# limitations of v1.0.0 (docs/change-register.md v1.8). Expected next step: a larger Cloud SQL tier than db-f1-micro
+# (not proven as the cause; GCP project owner James decides the cost).
