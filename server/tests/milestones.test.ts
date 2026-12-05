@@ -186,8 +186,15 @@ describe('TEST-10 (AC-09, BR-03) student cannot create a milestone', () => {
 describe('TEST-72 (D3-07, FD-04 #126) GET /api/milestones/:id returns server-computed canEdit', () => {
   const HOUR = 60 * 60 * 1000;
   const DAY = 24 * HOUR;
+  const ids: Record<'open' | 'grace' | 'expired' | 'feedback' | 'closed', string> = {
+    open: '',
+    grace: '',
+    expired: '',
+    feedback: '',
+    closed: '',
+  };
 
-  it('returns canEdit true before due + 24 h (including grace window), false after due + 24 h, false after feedback, false when closed, and false for supervisor', async () => {
+  beforeAll(async () => {
     const now = Date.now();
     const openMs = await prisma.milestone.create({
       data: { teamId: ALPHA.id, title: 'canEdit open', dueAt: new Date(now + DAY), createdById: SUP1.id },
@@ -205,7 +212,6 @@ describe('TEST-72 (D3-07, FD-04 #126) GET /api/milestones/:id returns server-com
       data: { teamId: ALPHA.id, title: 'canEdit closed', dueAt: new Date(now + DAY), createdById: SUP1.id },
     });
 
-    // Submit and leave feedback on feedbackMs
     const subRes = await post(`/api/milestones/${feedbackMs.id}/submission`, s1, {
       title: 'Work for feedback',
       link: 'https://github.com/example/alpha/pull/126',
@@ -216,20 +222,27 @@ describe('TEST-72 (D3-07, FD-04 #126) GET /api/milestones/:id returns server-com
     });
     expect(fbRes.status).toBe(201);
 
-    // Close closedMs
     const closeRes = await post(`/api/milestones/${closedMs.id}/close`, sup1, {});
     expect(closeRes.status).toBe(200);
 
-    // Student S1 checks
-    expect((await get(`/api/milestones/${openMs.id}`, s1)).body.canEdit).toBe(true);
-    expect((await get(`/api/milestones/${graceMs.id}`, s1)).body.canEdit).toBe(true);
-    expect((await get(`/api/milestones/${expiredMs.id}`, s1)).body.canEdit).toBe(false);
-    expect((await get(`/api/milestones/${feedbackMs.id}`, s1)).body.canEdit).toBe(false);
-    expect((await get(`/api/milestones/${closedMs.id}`, s1)).body.canEdit).toBe(false);
+    ids.open = openMs.id;
+    ids.grace = graceMs.id;
+    ids.expired = expiredMs.id;
+    ids.feedback = feedbackMs.id;
+    ids.closed = closedMs.id;
+  });
 
-    // Supervisor Sup1 cannot submit/edit even on an open milestone
-    expect((await get(`/api/milestones/${openMs.id}`, sup1)).body.canEdit).toBe(false);
+  it.each([
+    { label: 'student before dueAt', key: 'open', actor: 's1', expected: true },
+    { label: 'student inside 24 h grace window', key: 'grace', actor: 's1', expected: true },
+    { label: 'student after dueAt + 24 h', key: 'expired', actor: 's1', expected: false },
+    { label: 'student after supervisor feedback', key: 'feedback', actor: 's1', expected: false },
+    { label: 'student when milestone closed', key: 'closed', actor: 's1', expected: false },
+    { label: 'supervisor on open milestone', key: 'open', actor: 'sup1', expected: false },
+  ] as const)('$label -> canEdit $expected', async ({ key, actor, expected }) => {
+    const cookie = actor === 's1' ? s1 : sup1;
+    const res = await get(`/api/milestones/${ids[key]}`, cookie);
+    expect(res.status).toBe(200);
+    expect(res.body.canEdit).toBe(expected);
   });
 });
-
-

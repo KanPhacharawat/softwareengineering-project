@@ -6,7 +6,7 @@ Version history
 |---|---|---|
 | 1.0 | 2026-11-05 | Contract written before implementation |
 | 1.1 | 2026-11-25 | Lab 7 CR-01 (#82, #83): BR-06 v2 grace window (version 1 editable until `dueAt + 24 h`), `Submission.lateAt`, `Late` badge and grace texts, API fields `lateAt` / `editableUntil`; AC-13 superseded by AC-49; AC-50, AC-52 |
-| 1.2 | 2026-12-04 | FD-04 (#126, D3-07 D-1): `GET /api/milestones/:milestoneId` returns server-computed `canEdit` (boolean) using `canChangeSubmission`; UI uses `canEdit` instead of repeating the deadline check |
+| 1.2 | 2026-12-04 | FD-04 (#126, D3-07 D-1): `GET /api/milestones/:milestoneId` returns server-computed `canEdit` (boolean) using `canChangeSubmission`; UI uses `canEdit` instead of repeating the deadline check (supervisor now sees "Submission closed: deadline passed" only when `status === 'MISSED'`, matching `docs/design.md`; `inGrace` stays an accepted display-only banner check gated by `canEdit`) |
 
 Linked requirements: FR-07, FR-08, FR-09, BR-01, BR-03, BR-05, BR-06, BR-09, NFR-09. Depends on: F-03.
 
