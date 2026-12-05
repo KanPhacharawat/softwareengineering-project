@@ -1,0 +1,48 @@
+# v1.0.0 migration rehearsal (FD-06 #128): v0.3.0-rc.1 schema + app data -> release/128-v1.0.0 migrate + seed
+date: 2026-12-05T09:45Z   from: main 8fd20e5 (v0.3.0-rc.1, 9 migrations)   to: release/128-v1.0.0 (staging d6d9c4e + version bump)   PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) (local, not prod)
+
+Steps: 1) prisma migrate deploy + prisma db seed with main's code on an empty DB; 2) insert app data (below);
+3) prisma migrate deploy && prisma db seed with the release code (the same command the cpms-migrate job runs on Cloud Run); 4) compare counts.
+
+## 1. main 8fd20e5 on an empty database
+9 migrations found in prisma/migrations
+All migrations have been successfully applied.
+Seeded 8 users and 3 teams.   (demo password hashes: $2b$12$ = bcryptjs cost 12)
+
+## 2. App data inserted (v0.3.0-rc.1 schema; ids of Alpha/sup1/s1 replaced by placeholders)
+-- App data written on v0.3.0-rc.1 schema: graded milestone with feedback, open milestone, closed milestone
+INSERT INTO "Milestone"(id,"teamId",title,"dueAt","createdById") VALUES
+ ('10000000-0000-4000-8000-000000000001','<team Alpha>','M1 graded',now()-interval '3 days','<sup1>'),
+ ('10000000-0000-4000-8000-000000000002','<team Alpha>','M2 open',now()+interval '3 days','<sup1>');
+INSERT INTO "Milestone"(id,"teamId",title,"dueAt","createdById","closedAt","closedById") VALUES
+ ('10000000-0000-4000-8000-000000000003','<team Alpha>','M3 closed',now()-interval '5 days','<sup1>',now()-interval '1 day','<sup1>');
+INSERT INTO "Submission"(id,"milestoneId",title,link,"submittedById","createdById","updatedAt") VALUES
+ ('20000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001','Report v1','https://e.x/1','<s1>','<s1>',now());
+INSERT INTO "SubmissionVersion"(id,"submissionId","versionNumber",title,link,"submittedById","updatedAt") VALUES
+ ('21000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001',1,'Report v1','https://e.x/1','<s1>',now());
+INSERT INTO "Feedback"(id,"submissionId","versionId","authorId",comment) VALUES
+ ('30000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001','21000000-0000-4000-8000-000000000001','<sup1>','Good work');
+INSERT INTO "Grade"(id,"submissionId",score,"versionNumber","gradedById","updatedAt") VALUES
+ ('40000000-0000-4000-8000-000000000001','20000000-0000-4000-8000-000000000001',88,1,'<sup1>',now());
+
+## 3. Release code: git diff origin/main HEAD -- server/prisma/migrations
+(empty: no migration folder added or changed since v0.3.0-rc.1)
+9 migrations found in prisma/migrations
+No pending migrations to apply.
+Seeded 8 users and 3 teams.
+
+## 4. Before (after step 2) vs after step 3
+users = 8                                | users = 8
+teams = 3                                | teams = 3
+milestones = 3                           | milestones = 3
+closed = 1                               | closed = 1
+submissions = 1                          | submissions = 1
+versions = 1                             | versions = 1
+feedback = 1                             | feedback = 1
+grades(score) = 88                       | grades(score) = 88
+hash cost of sup1 = $2b$12$              | hash cost of sup1 = $2b$10$
+
+Result: PASS. No migration to apply; all app rows kept (3 milestones, 1 closed, 1 submission, 1 version, 1 feedback,
+grade 88). The seed upsert re-hashes only the 8 demo accounts with the same SEED_PASSWORD at bcrypt cost 10 (native
+bcrypt, #124); the password still verifies (bcrypt.compare = true). This is expected: the D3-01 login fix needs the
+cost-10 hashes, and production gets them when the cpms-migrate job runs the seed during this deploy.
