@@ -83,6 +83,14 @@ Verify the fundamental happy-path lifecycle of CPMS:
 23. Log in as Student One (`s1@cpms.test`) and navigate back to the milestone URL.
 24. Observe the submission card and status badges.
 
+### Phase 4: Revision, Resubmission, Grading & Close (Sprint 2 extension for v1.0.0)
+25. Log in as Supervisor One (`sup1@cpms.test`) and open the same milestone URL.
+26. In the **Request revision** form, enter Reason: `Please add test evidence section.` and Due date: 3 days in the future. Click **Request revision**. Verify status becomes **`REVISION_REQUESTED`**.
+27. Log in as Student One (`s1@cpms.test`), open the milestone, and resubmit **Version 2** (`UAT-Alpha-01 Deliverable Report v2`, `https://github.com/example/uat-alpha-demo-v2`). Verify status returns to **`SUBMITTED`** and card shows `Version 2`.
+28. Log in as Supervisor One (`sup1@cpms.test`), record feedback on Version 2 (`Revision verified.`), then in the **Grade** form enter score `88` and click **Save grade**.
+29. Click **Close milestone** and confirm inline. Verify the **`Closed`** badge appears.
+30. Log in as Student One (`s1@cpms.test`), reload the milestone, and verify: Grade shows **`88 / 100`**, **`Closed`** badge + `"This milestone is closed."` notice appear, no submit/edit/resubmit form is shown, and **History** lists Version 1 and Version 2 with their respective feedback.
+
 ---
 
 ## 7. Specific Expected Results

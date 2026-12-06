@@ -68,6 +68,12 @@ Verify strict tenant isolation and role permission boundaries:
 15. Navigate to Supervisor Two's assigned team (Team Gamma). Open an open milestone for Team Gamma.
 16. Verify that Supervisor Two has **NO "Submit work"** form or submit button (supervisors cannot submit work).
 
+### Test 4.3: Sprint 2/3 Forbidden API Checks (v1.0.0)
+17. As `s1@cpms.test` (Team Alpha student), run in DevTools Console:
+    * `await api('GET', '/api/reports/supervisor-summary')` → **`403 FORBIDDEN`**.
+    * `await api('PUT', '/api/submissions/<alpha-submission-id>/grade', { score: 95 })` → **`403 FORBIDDEN`**.
+18. As `s3@cpms.test` (Team Beta student), run `await api('GET', '/api/teams/00000000-0000-4000-8000-0000000000a1/board')` → **`404 NOT_FOUND`**.
+
 ---
 
 ## 7. Specific Expected Results
