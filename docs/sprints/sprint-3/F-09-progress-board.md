@@ -6,6 +6,7 @@ Version history
 |---|---|---|
 | 0.1 | 2026-11-27 | Initial contract: team progress board and team progress summary (FR-17, FR-19). Written before any F-09 code (D2 Part C). |
 | 0.2 | 2026-11-27 | PR #112 review (maneejames): test IDs TEST-U08/TEST-E2E-08 clashed with Lab 7 CR-01, renamed TEST-U09/TEST-E2E-09; response adds `team { id, name }`; column headings are Title Case (badge colours/icons only); TEST-58 `byStatus` spelled out; half-up tie case added to TEST-U09. Still before any F-09 code. |
+| Final | 2026-12-07 | Final status for release `v1.0.0` (FD-08 #130): AC results on the tag commit `8dbafcc`, see "Final status (v1.0.0)" at the end. No change since 0.2. PMELS test data (6 Dec) changes live board counts; r10/r11 shots show the 5 Dec state. |
 
 Linked requirements: FR-17, FR-19, BR-01, BR-02, BR-06 (v2, read only), NFR-02, NFR-03, NFR-05, NFR-07.
 Depends on: F-03 (milestones), F-04 (submission), F-05 (feedback), F-06 (versions, revision requests), F-07 (`closedAt`), F-08 (grades).
@@ -224,3 +225,18 @@ feedback, revision, grade), `computeMilestoneStatus()` and BR-06 v2, milestone p
 Product DoD (`docs/sprints/sprint-1/dod.md`) applies. F-09 extra: the board calls `computeMilestoneStatus()` and never
 duplicates the status rule; the endpoint is covered by an access test for every cell of the permission matrix; TDD
 red/green outputs are saved under `docs/evidence/F-09/`; all Sprint 1 and Sprint 2 tests still pass unchanged.
+
+## Final status (v1.0.0)
+
+Release `v1.0.0` = `main` `8dbafcc`, Cloud Run `cpms-00010-zxr`. Test run: `docs/evidence/release-v1.0.0/regression-8dbafcc.txt`
+(155 / 155 server tests, 29 / 29 Playwright, 0 failed, 0 skipped). Full matrix: `docs/traceability.md` 4.0.
+
+| AC | Verification on the final version | Result |
+|---|---|---|
+| AC-53 | TEST-U09, TEST-57 on `8dbafcc` | PASS |
+| AC-54 | TEST-U09, TEST-58 on `8dbafcc` | PASS |
+| AC-55 | TEST-59 on `8dbafcc` | PASS |
+| AC-56 | TEST-60, TEST-61 on `8dbafcc` | PASS |
+| AC-57 | TEST-E2E-09 on `8dbafcc` | PASS |
+
+No change since 0.2. PMELS test data (6 Dec) changes live board counts; r10/r11 shots show the 5 Dec state.

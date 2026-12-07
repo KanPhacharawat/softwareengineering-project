@@ -7,6 +7,7 @@ Version history
 | 0.1 | 2026-11-19 | Part 1 only: keep the original submitter (#55, from Lab 6 UAT finding UF-03). Revision request, resubmission and version history follow in later parts. |
 | 0.2 | 2026-11-21 | Parts 2–4: revision request, resubmission as versions, history (FR-11..FR-13, BR-10, BR-11). Feedback moves to versions. |
 | 0.3 | 2026-11-25 | Lab 7 CR-01 (#82, #83) note: the 24 h grace window (BR-06 v2) applies only to version 1; resubmissions keep the revision due with no grace; `MISSED` now starts at `dueAt + 24 h`. No other F-06 rule changes. |
+| Final | 2026-12-07 | Final status for release `v1.0.0` (FD-08 #130): AC results on the tag commit `8dbafcc`, see "Final status (v1.0.0)" at the end. Known minor defect D3-12 (Final UAT F-01): the History list labels Version 1 with `submittedBy` (last editor) instead of `createdBy`; API data correct, AC-23/AC-32 tests pass. The history response has no grade (as in this contract). |
 
 Linked requirements: FR-11, FR-12, FR-13, BR-07 (revised: lock per version), BR-08 (per version), BR-09, BR-10, BR-11, BR-01, BR-02, BR-03, NFR-02, NFR-03, NFR-05, NFR-07.
 Depends on: F-04, F-05. Hooks used by: F-07 (`MILESTONE_CLOSED`), F-08 (`SUBMISSION_GRADED`, `REVISION_PENDING`).
@@ -336,3 +337,26 @@ status badge value.
 
 Product DoD (`docs/sprints/sprint-1/dod.md`) applies. F-06 extra: migration rehearsed on Sprint 1-shaped data
 (TEST-36); no code path updates or deletes an older `SubmissionVersion`, `Feedback` or `RevisionRequest`.
+
+## Final status (v1.0.0)
+
+Release `v1.0.0` = `main` `8dbafcc`, Cloud Run `cpms-00010-zxr`. Test run: `docs/evidence/release-v1.0.0/regression-8dbafcc.txt`
+(155 / 155 server tests, 29 / 29 Playwright, 0 failed, 0 skipped). Full matrix: `docs/traceability.md` 4.0.
+
+| AC | Verification on the final version | Result |
+|---|---|---|
+| AC-23 | TEST-26 on `8dbafcc` | PASS |
+| AC-24 | TEST-28 on `8dbafcc` | PASS |
+| AC-25 | TEST-29, TEST-U04 on `8dbafcc` | PASS |
+| AC-26 | TEST-30 on `8dbafcc` | PASS |
+| AC-27 | TEST-31 on `8dbafcc` | PASS |
+| AC-28 | TEST-32 on `8dbafcc` | PASS |
+| AC-29 | TEST-33, TEST-U05 on `8dbafcc` | PASS |
+| AC-30 | TEST-34, TEST-U05 on `8dbafcc` | PASS |
+| AC-31 | TEST-35 on `8dbafcc` | PASS |
+| AC-32 | TEST-37 on `8dbafcc` | PASS |
+| AC-33 | TEST-38 on `8dbafcc` | PASS |
+| AC-34 | TEST-E2E-03 on `8dbafcc` | PASS |
+| AC-35 | TEST-36 on `8dbafcc` | PASS |
+
+Known minor defect D3-12 (Final UAT F-01): the History list labels Version 1 with `submittedBy` (last editor) instead of `createdBy`; API data correct, AC-23/AC-32 tests pass. The history response has no grade (as in this contract).

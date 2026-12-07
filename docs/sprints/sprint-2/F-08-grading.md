@@ -5,6 +5,7 @@ Version history
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-11-23 | Initial contract: supervisor grading and team grade view (FR-15, FR-16, BR-12). Written before any F-08 code (D2 Part B). |
+| Final | 2026-12-07 | Final status for release `v1.0.0` (FD-08 #130): AC results on the tag commit `8dbafcc`, see "Final status (v1.0.0)" at the end. No change since 0.1. |
 
 Linked requirements: FR-15, FR-16, BR-12, BR-01, BR-02, BR-03, NFR-02, NFR-03, NFR-05, NFR-07.
 Depends on: F-05.
@@ -193,3 +194,19 @@ Auth (`routes/auth.ts`, `auth-service.ts`), session config, teams routes and `te
 ## Definition of Done (F-08)
 
 Product DoD (`docs/sprints/sprint-1/dod.md`) applies. F-08 extra: `gradedById` is always taken from `req.user` (never from the request body); DB CHECK constraint `Grade_score_range_chk` (`0..100`) is present in the migration SQL.
+
+## Final status (v1.0.0)
+
+Release `v1.0.0` = `main` `8dbafcc`, Cloud Run `cpms-00010-zxr`. Test run: `docs/evidence/release-v1.0.0/regression-8dbafcc.txt`
+(155 / 155 server tests, 29 / 29 Playwright, 0 failed, 0 skipped). Full matrix: `docs/traceability.md` 4.0.
+
+| AC | Verification on the final version | Result |
+|---|---|---|
+| AC-43 | TEST-45 on `8dbafcc` | PASS |
+| AC-44 | TEST-46, TEST-U07 on `8dbafcc` | PASS |
+| AC-45 | TEST-47, TEST-U07 on `8dbafcc` | PASS |
+| AC-46 | TEST-48 on `8dbafcc` | PASS |
+| AC-47 | TEST-49 on `8dbafcc` | PASS |
+| AC-48 | TEST-50, TEST-E2E-05 on `8dbafcc` | PASS |
+
+No change since 0.1.
