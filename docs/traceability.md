@@ -1,179 +1,172 @@
 # Requirements Traceability Matrix
 
-Version 3.2, 2026-12-04 (FD-03 #125: TEST-SEC-01 red + green in CI, AC-66 Tested). Version 3.1, 2026-12-04 (FD-01 #123: NFR-06 measured on the deployment, FAIL). Version 3.0, 2026-11-29 (D2 baseline, S3-05 #110: F-09, F-10, F-11 rows from release candidate `v0.3.0-rc.1`, new per-AC status table AC-01..AC-67, Sprint 3 tests in the index). Version 2.1, 2026-11-28 (F-11 hardening, S3-03 #108: NFR-06, NFR-07, NFR-08 rows). Version 2.0, 2026-11-26 (Sprint 2 baseline, S2-09 #75: new columns, actual test files, result and release per row). Version 1.7, 2026-11-25 (Lab 7 CR-01: BR-06 v2 grace window, AC-49 to AC-52 planned, #83). Version 1.6, 2026-11-19 (F-06 part 1, original submitter, #55). Version 1.5, 2026-11-10 (Sprint 1 release v0.1.0: remaining Sprint 1 rows closed after integration test run and MC-00/MC-01). Version 1.4, 2026-11-07 (F-04 rows marked Implemented). Version 1.3, 2026-11-06 (F-03 rows marked Implemented). Version 1.2, 2026-11-06 (F-02 rows updated). Version 1.1, 2026-11-06 (F-01 rows marked Implemented). Version 1.0, 2026-11-05. Requirement to feature to sprint to verification.
+Version 4.0, 2026-12-07 (final, FD-08 #130: every row re-stated with its result on the final release `v1.0.0` (`8dbafcc`); result words PASS / FAIL / SKIPPED / INCOMPLETE; NFR rows compare the measured value with the SRS target; per-AC table and coverage gaps final; TEST-72, TEST-00a/b, TEST-NFR-06, TEST-SEC-01, TEST-REG-01 in the test index). Version 3.2, 2026-12-04 (FD-03 #125: TEST-SEC-01 red + green in CI, AC-66 Tested). Version 3.1, 2026-12-04 (FD-01 #123: NFR-06 measured on the deployment, FAIL). Version 3.0, 2026-11-29 (D2 baseline, S3-05 #110: F-09, F-10, F-11 rows from release candidate `v0.3.0-rc.1`, new per-AC status table AC-01..AC-67, Sprint 3 tests in the index). Version 2.1, 2026-11-28 (F-11 hardening, S3-03 #108: NFR-06, NFR-07, NFR-08 rows). Version 2.0, 2026-11-26 (Sprint 2 baseline, S2-09 #75: new columns, actual test files, result and release per row). Version 1.7, 2026-11-25 (Lab 7 CR-01: BR-06 v2 grace window, AC-49 to AC-52 planned, #83). Version 1.6, 2026-11-19 (F-06 part 1, original submitter, #55). Version 1.5, 2026-11-10 (Sprint 1 release v0.1.0: remaining Sprint 1 rows closed after integration test run and MC-00/MC-01). Version 1.4, 2026-11-07 (F-04 rows marked Implemented). Version 1.3, 2026-11-06 (F-03 rows marked Implemented). Version 1.2, 2026-11-06 (F-02 rows updated). Version 1.1, 2026-11-06 (F-01 rows marked Implemented). Version 1.0, 2026-11-05. Requirement to feature to sprint to verification.
 
-Version 2.0 replaces the matrix layout. The 1.x matrix is kept in Git history (`git show 4b4b7e0:docs/traceability.md`).
-Requirement IDs are in [srs.md](srs.md), features in [features.md](features.md). Sprint 1 AC/TEST IDs are in
-[sprints/sprint-1/](sprints/sprint-1/), Sprint 2 in [sprints/sprint-2/](sprints/sprint-2/), Sprint 3 in
-[sprints/sprint-3/](sprints/sprint-3/) (status: [sprints/sprint-3/status.md](sprints/sprint-3/status.md)), Lab 7 AC-49..AC-52 in
-[sprints/sprint-1/sts.md](sprints/sprint-1/sts.md) v1.1 and [labs/lab-07/](labs/lab-07/).
+The 3.x matrix (results on `v0.2.0` / `v0.3.0-rc.1`) is kept in Git history (`git show 8ec7450:docs/traceability.md`), the
+1.x matrix in `git show 4b4b7e0:docs/traceability.md`. No requirement, AC or test was deleted: AC-13 is superseded
+(kept, marked), every other ID keeps its row. Requirement IDs are in [srs.md](srs.md) 2.0, features in
+[features.md](features.md) 2.0, AC/STS in the feature contracts under [sprints/](sprints/) (each has a "Final status
+(v1.0.0)" table) and [sprints/sprint-1/sts.md](sprints/sprint-1/sts.md).
 
-How to read the result column (status words of S2-09):
+Final release under test: tag `v1.0.0` = `main` `8dbafcc` (release PR #139), image `cpms:8dbafcc…`, Cloud Run
+revision `cpms-00009-l8b` and, after the RS-01 restart, `cpms-00010-zxr` (same image).
 
-| Word | Meaning |
+| Result word | Meaning |
 |---|---|
-| Planned | contract/AC exists or is allocated, no code |
-| In progress | part of the work merged, part of its AC not yet verified (feature level only) |
-| Implemented | code merged to `staging`, test or measurement not yet run on the release commit |
-| Tested | its tests passed on the given commit |
-| Tested in part | some of its planned checks passed, the rest has not run (named in the row) |
-| Accepted | in a release (`v0.1.0`, `v0.2.0`) or release candidate (`v0.3.0-rc.1`) tag on `main`, tests passed on that commit, deployed, post-deploy check passed where the AC has a journey |
-| Not passed | test exists and fails or was skipped (reason given) |
+| PASS | the verification ran on the final version and met its expected result or target |
+| FAIL | the verification ran on the final version and missed its expected result or target |
+| SKIPPED | a test exists but did not run on the final version (none) |
+| INCOMPLETE | planned verification not done, or done only in part (named in the row) |
 
-Evidence behind "pass on `c066576` + CI `ebb177c`": the S2-07 cross-feature regression
-([evidence/sprint-2/regression.txt](evidence/sprint-2/regression.txt): `npm test` 15 files / 132 tests passed,
-`npm run test:e2e` 24 passed, 0 failed, 0 skipped; `c066576` = staging `7bb4d03` + tests only) and the
-`test-and-docker` CI run on release PR #96 (head `ebb177c`, green). Release `v0.2.0` = tag on `main` `4b4b7e0`
-(merge of `ebb177c`), deployed as Cloud Run revision `cpms-00007-7sf` on 2026-11-26 with post-deploy checks r01..r14
-PASS ([evidence/release-v0.2.0/notes.md](evidence/release-v0.2.0/notes.md)). Sprint 1 rows were first accepted in
-v0.1.0 and re-ran unchanged in that regression.
+Evidence behind "PASS, `v1.0.0` (`8dbafcc`)":
 
-Evidence behind "pass on `ab469db`" (Sprint 3, release candidate `v0.3.0-rc.1`): `release/109-v0.3.0-rc.1` `ab469db`
-(staging `f7fef7e` with F-09, F-10, F-11 + version bump): typecheck and build ok, `npm test` 18 files / 149 tests
-passed, `npm run test:e2e` 29 passed, 0 failed, 0 skipped
-([evidence/release-v0.3.0-rc.1/regression.txt](evidence/release-v0.3.0-rc.1/regression.txt)). CI `test-and-docker`
-green on release PR #119 head `29e6def` (run 46157259823). Tag `v0.3.0-rc.1` on `main` `8fd20e5` (docs-only commits
-after `ab469db`), deployed as Cloud Run revision `cpms-00008-wlm` by deploy run 46157822479; post-deploy checks
-r01, r02, r05..r16 PASS on 2026-11-29 ([evidence/release-v0.3.0-rc.1/notes.md](evidence/release-v0.3.0-rc.1/notes.md)).
-Every row marked "Accepted v0.2.0" below also passed unchanged on `ab469db`, so Sprint 1 and Sprint 2 behaviour is
-verified on the candidate.
+- TEST-REG-01 on the tag commit `8dbafcc` itself, 7 Dec 2026: typecheck and build ok, `npm test` 18 files / 155 tests
+  passed, `npm run test:e2e` 29 passed, 0 failed, 0 skipped, with every server test name listed
+  ([evidence/release-v1.0.0/regression-8dbafcc.txt](evidence/release-v1.0.0/regression-8dbafcc.txt)). The same counts on
+  `release/128-v1.0.0` `2ab600e` before the release PR ([regression.txt](evidence/release-v1.0.0/regression.txt)); the
+  code of `2ab600e` and `8dbafcc` is identical (only docs differ).
+- CI `test-and-docker` green on release PR #139 head `62327b5` (run 47513945621) and again inside deploy run
+  47514568109 on `8dbafcc`.
+- Post-deploy checks r01, r02, r05..r16 and RS-01 on the live release, 5 Dec 2026
+  ([evidence/release-v1.0.0/notes.md](evidence/release-v1.0.0/notes.md)).
+- Independent Final UAT on `v1.0.0` by partner team PMELS, tester Tana Udompornkul (who decided PASS/FAIL): UAT-01..UAT-08
+  8 / 8 PASS, 6 Dec 2026 ([uat/final-retest-v1.0.0.md](uat/final-retest-v1.0.0.md)).
 
 ## Matrix
 
-| Requirement | Feature | Sprint | AC / NFR check | Planned test | Actual file :: test name | Result + version |
+| Requirement | Feature / responsibility | Sprint | AC or target | Planned test | Actual file :: test name or measurement | Final result + version |
 |---|---|---|---|---|---|---|
-| FR-01 | F-01 | 1 | AC-01, AC-02 | TEST-01, TEST-02, TEST-03 | `server/tests/auth.test.ts` :: TEST-01, TEST-02 / TEST-03 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-02 | F-01 | 1 | AC-04, AC-22 | TEST-05, TEST-E2E-02 | `server/tests/auth.test.ts` :: TEST-05<br>`web/e2e/auth.spec.ts` :: TEST-E2E-02 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-03 | F-01 | 1 | AC-01 | TEST-01 | `server/tests/auth.test.ts` :: TEST-01 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-04 | F-02 | 1 | AC-10 | TEST-11, TEST-12 | `server/tests/teams.test.ts` :: TEST-11, TEST-12 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-05 | F-03 | 1 | AC-06, AC-07 | TEST-07, TEST-08, TEST-U01 | `server/tests/milestones.test.ts` :: TEST-07, TEST-08, TEST-U01 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-06 | F-03 (status v2: Lab 7) | 1, v2 Lab 7 | AC-06, AC-10, AC-51 | TEST-07, TEST-11, TEST-12, TEST-54 | `server/tests/milestones.test.ts` :: TEST-07<br>`server/tests/teams.test.ts` :: TEST-11, TEST-12<br>`server/tests/late-grace.test.ts` :: TEST-54 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-07 | F-04 | 1 | AC-11, AC-12 | TEST-13, TEST-14, TEST-15 | `server/tests/submissions.test.ts` :: TEST-13, TEST-14, TEST-15 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-08 | F-04 | 1 | AC-16 | TEST-19 | `server/tests/submissions.test.ts` :: TEST-19 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-09 | F-04, F-05 | 1 | AC-11, AC-17 | TEST-13, TEST-21 | `server/tests/submissions.test.ts` :: TEST-13<br>`server/tests/feedback.test.ts` :: TEST-21 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-10 | F-05 | 1 | AC-17 | TEST-21 | `server/tests/feedback.test.ts` :: TEST-21 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-11 | F-06 part 2 | 2 | AC-24, AC-25, AC-26, AC-27 | TEST-U04, TEST-28..TEST-31 | `server/tests/revision-request.test.ts` :: TEST-U04 (3 tests), TEST-28, TEST-29, TEST-30 (2 tests), TEST-31 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-12 | F-06 part 3 | 2 | AC-28, AC-29, AC-30, AC-31 | TEST-U05, TEST-32..TEST-35 | `server/tests/resubmission.test.ts` :: TEST-U05 (3 tests), TEST-32, TEST-33 (2), TEST-34 (3), TEST-35 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-13 | F-06 parts 1, 4 | 2 | AC-23, AC-32, AC-33, AC-34, AC-35 | TEST-26, TEST-36, TEST-37, TEST-38, TEST-E2E-03 | `server/tests/submissions.test.ts` :: TEST-26<br>`server/tests/revision-request.test.ts` :: TEST-36<br>`server/tests/history.test.ts` :: TEST-37, TEST-38<br>`web/e2e/revision-history.spec.ts` :: TEST-E2E-03 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`); TEST-36 also rehearsed in `docs/evidence/F-06/migration-rehearsal.txt` |
-| FR-14 | F-07 | 2 | AC-36..AC-42 | TEST-U06, TEST-39..TEST-44, TEST-E2E-04 | `server/tests/milestone-management.test.ts` :: TEST-U06 (3), TEST-39..TEST-44<br>`web/e2e/milestone-management.spec.ts` :: TEST-E2E-04 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-15 | F-08 | 2 | AC-43..AC-47 | TEST-U07, TEST-45..TEST-49 | `server/tests/grading.test.ts` :: TEST-U07 (2), TEST-45..TEST-49 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-16 | F-08 | 2 | AC-48 | TEST-50, TEST-E2E-05 | `server/tests/grading.test.ts` :: TEST-50<br>`web/e2e/grading.spec.ts` :: TEST-E2E-05 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| FR-17 | F-09 | 3 | AC-53, AC-55, AC-56, AC-57 | TEST-U09, TEST-57, TEST-59, TEST-60, TEST-61, TEST-E2E-09 | `server/tests/board.test.ts` :: TEST-U09 (3), TEST-57, TEST-59, TEST-60, TEST-61<br>`web/e2e/progress-board.spec.ts` :: TEST-E2E-09 | Accepted v0.3.0-rc.1 (pass on `ab469db` + CI `29e6def`); live r10, r11, r16 PASS on `cpms-00008-wlm` |
-| FR-18 | F-10 | 3 | AC-58..AC-62 | TEST-U10, TEST-62..TEST-66, TEST-E2E-10 | `server/tests/report.test.ts` :: TEST-U10 (3), TEST-62..TEST-66<br>`web/e2e/supervisor-report.spec.ts` :: TEST-E2E-10 | Accepted v0.3.0-rc.1 (pass on `ab469db` + CI `29e6def`); live r12, r13, r16 PASS on `cpms-00008-wlm` |
-| FR-19 | F-09 | 3 | AC-54, AC-57 | TEST-U09, TEST-58, TEST-E2E-09 | `server/tests/board.test.ts` :: TEST-U09, TEST-58<br>`web/e2e/progress-board.spec.ts` :: TEST-E2E-09 | Accepted v0.3.0-rc.1 (pass on `ab469db` + CI `29e6def`); live r10 PASS (graded 2 / 9, average 87.5) |
-| BR-01 | F-02 | 1 | AC-10, AC-15 | TEST-11, TEST-12, TEST-18 | `server/tests/teams.test.ts` :: TEST-11, TEST-12<br>`server/tests/submissions.test.ts` :: TEST-18 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`); Sprint 2 scope also in TEST-38, TEST-50; Sprint 3 board scope in TEST-60 (pass on `ab469db`) |
-| BR-02 | F-02, F-03, F-05 | 1 | AC-08, AC-19 | TEST-09, TEST-23 | `server/tests/milestones.test.ts` :: TEST-09<br>`server/tests/feedback.test.ts` :: TEST-23 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`); Sprint 2 scope also in TEST-31, TEST-43, TEST-49; Sprint 3 board and report scope in TEST-60, TEST-62, TEST-65 (pass on `ab469db`) |
-| BR-03 | F-02, F-03, F-04, F-05 | 1 | AC-09, AC-19 | TEST-10, TEST-20, TEST-22 | `server/tests/milestones.test.ts` :: TEST-10<br>`server/tests/submissions.test.ts` :: TEST-20<br>`server/tests/feedback.test.ts` :: TEST-22 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| BR-04 | F-03 | 1 | AC-07 | TEST-08, TEST-U01 | `server/tests/milestones.test.ts` :: TEST-08, TEST-U01 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| BR-05 | F-04 | 1 | AC-12 | TEST-14, TEST-15 | `server/tests/submissions.test.ts` :: TEST-14, TEST-15 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| BR-06 | F-04, F-03 status (v2 Lab 7 CR-01) | 1, v2 Lab 7 | AC-13 (superseded), AC-49, AC-50, AC-51, AC-52 | TEST-16, TEST-U02 (revised), TEST-U08, TEST-52..TEST-56, TEST-E2E-08 | `server/tests/submissions.test.ts` :: TEST-16, TEST-U02<br>`server/tests/late-grace.test.ts` :: TEST-U08, TEST-52..TEST-56<br>`web/e2e/late-grace.spec.ts` :: TEST-E2E-08 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`); live checks L7-DEP-01..07 PASS on `cpms-00007-7sf` (PR #98) |
-| BR-07 | F-05 (per version: F-06) | 1, v2 in 2 | AC-18, AC-31 | TEST-24, TEST-27, TEST-U02, TEST-35, TEST-U05 | `server/tests/feedback.test.ts` :: TEST-24, TEST-27<br>`server/tests/submissions.test.ts` :: TEST-U02<br>`server/tests/resubmission.test.ts` :: TEST-35, TEST-U05 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| BR-08 | F-05 (per version: F-06) | 1, v2 in 2 | AC-20, AC-31 | TEST-25, TEST-35 | `server/tests/feedback.test.ts` :: TEST-25<br>`server/tests/resubmission.test.ts` :: TEST-35 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| BR-09 | F-04 | 1 | AC-14 | TEST-17, TEST-U03 | `server/tests/submissions.test.ts` :: TEST-17, TEST-U03 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| BR-10 | F-06 | 2 | AC-24, AC-25, AC-26, AC-28 | TEST-U04, TEST-28, TEST-29, TEST-30, TEST-32 | `server/tests/revision-request.test.ts` :: TEST-U04, TEST-28, TEST-29, TEST-30<br>`server/tests/resubmission.test.ts` :: TEST-32 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| BR-11 | F-06 | 2 | AC-29, AC-30 | TEST-U05, TEST-33, TEST-34 | `server/tests/resubmission.test.ts` :: TEST-U05, TEST-33, TEST-34 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| BR-12 | F-08 (hook in F-06) | 2 | AC-43..AC-47 | TEST-U07, TEST-45..TEST-49 | `server/tests/grading.test.ts` :: TEST-U07, TEST-45..TEST-49 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| BR-13 | F-07 | 2 | AC-37, AC-38, AC-39, AC-42 | TEST-U06, TEST-40, TEST-41, TEST-42, TEST-44, TEST-E2E-07 | `server/tests/milestone-management.test.ts` :: TEST-U06, TEST-40, TEST-41, TEST-42, TEST-44<br>`web/e2e/milestone-closed.spec.ts` :: TEST-E2E-07 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| NFR-01 | F-01 | 1 | AC-05 | TEST-06 | `server/tests/auth.test.ts` :: TEST-06 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`) |
-| NFR-02 | F-01, F-02 | 1 | AC-03 (+ 401 cases in AC-27, AC-33, AC-40, AC-47) | TEST-04 | `server/tests/auth.test.ts` :: TEST-04 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`); new Sprint 2 routes in TEST-31, TEST-38, TEST-43, TEST-49; Sprint 3 routes in TEST-60, TEST-65 (pass on `ab469db`) |
-| NFR-03 | F-02 | 1 | AC-08, AC-09, AC-15, AC-19 | TEST-09, TEST-10, TEST-18, TEST-20, TEST-22, TEST-23 | `server/tests/milestones.test.ts` :: TEST-09, TEST-10<br>`server/tests/submissions.test.ts` :: TEST-18, TEST-20<br>`server/tests/feedback.test.ts` :: TEST-22, TEST-23 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`); deployed: r14 student grade 403 (`docs/evidence/release-v0.2.0/`). Sprint 3: TEST-60 (board 404), TEST-65 (report 403) pass on `ab469db`; live r16 on v0.3.0-rc.1 (report 403, other board 404, grade PUT 403) |
-| NFR-04 | F-01 | 1 | AC-04; Secure cookie by config review | TEST-05 | `server/tests/auth.test.ts` :: TEST-05 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`). Secure flag in production: config review only (no automated test) |
-| NFR-05 | F-00, R-01 | 1, 2 (deploy) | AC-11, AC-35; data kept across redeploy | TEST-13, TEST-36; release check r05, r13 | `server/tests/submissions.test.ts` :: TEST-13<br>`server/tests/revision-request.test.ts` :: TEST-36 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`); v0.2.0 deploy kept Sprint 1 data as version 1 (r05a/r05b) and after re-login (r13) |
-| NFR-06 | F-11 | 3 | AC-63 | TEST-NFR-06 | `scripts/load-test.mjs` (`npm run load-test`); output `docs/evidence/F-11/load-test-<version>.txt` | **Tested, FAIL** on `cpms-00008-wlm` (v0.3.0-rc.1), 4 Dec 2026 (FD-01 #123, `docs/evidence/F-11/load-test-v0.3.0-rc.1.txt`): `/api/auth/me` and `/api/teams` PASS; milestones, milestone detail, board, supervisor summary and login FAIL (p97.5 1.5 s to 9.3 s). Defects D3-01 (login, #124) and D3-11 (GETs). Re-measure on v1.0.0 (#128) |
-| NFR-07 | F-11 (core screens F-03..F-08) | 1 (core), 3 (all) | AC-21, AC-22, AC-34, AC-41, AC-48, AC-64, AC-65 | TEST-E2E-01..TEST-E2E-05, TEST-67, TEST-68, TEST-69, TEST-70 | `web/e2e/feedback.spec.ts` :: TEST-E2E-01<br>`web/e2e/auth.spec.ts` :: TEST-E2E-02<br>`web/e2e/revision-history.spec.ts` :: TEST-E2E-03 (loading/empty/error by route interception)<br>`web/e2e/milestone-management.spec.ts` :: TEST-E2E-04<br>`web/e2e/grading.spec.ts` :: TEST-E2E-05<br>`web/e2e/screen-states.spec.ts` :: TEST-67, TEST-68, TEST-70<br>`server/tests/errors.test.ts` :: TEST-69 | Core screens: Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`). All screens (home, team, milestone, board, report): Accepted v0.3.0-rc.1 (TEST-67, TEST-68, TEST-69, TEST-70 pass on `ab469db` + CI `29e6def`; first green on `feature/108-hardening`, `docs/evidence/F-11/tdd-green*.txt`); live r13, r14 PASS |
-| NFR-08 | F-00, R-01, F-11 | 1, 3 (CI) | DoD review; MC-01; AC-66 | Secret scan MC-01; TEST-SEC-01 | `docs/evidence/sprint-2/mc-01-v0.2.0.txt` (manual grep + web bundle check on `4b4b7e0`)<br>`.github/workflows/ci-docker.yml` step "Secret scan (gitleaks)"<br>`docs/evidence/F-11/secret-scan-local.txt`<br>`docs/evidence/F-11/secret-scan-ci.md` | Accepted v0.2.0 (MC-01 PASS on `4b4b7e0`, 2026-11-26). CI gate (AC-66): Tested (red + green in CI, 2026-12-04). Red run 47367688828 fails the step on a planted fake key (scratch branch, never merged); green run 47367890850 passes on staging `edf5b0f` (`docs/evidence/F-11/secret-scan-ci.md`) |
-| NFR-09 | F-04 | 1 | AC-12 | TEST-15 | `server/tests/submissions.test.ts` :: TEST-15 | Accepted v0.2.0 (pass on `c066576` + CI `ebb177c`); same pattern for versions/grades in TEST-30, TEST-34, TEST-48 |
+| FR-01 | F-01 | 1 | AC-01, AC-02 | TEST-01, TEST-02, TEST-03 | `server/tests/auth.test.ts` :: TEST-01, TEST-02 / TEST-03 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-02 | F-01 | 1 | AC-04, AC-22 | TEST-05, TEST-E2E-02 | `server/tests/auth.test.ts` :: TEST-05<br>`web/e2e/auth.spec.ts` :: TEST-E2E-02 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-03 | F-01 | 1 | AC-01 | TEST-01 | `server/tests/auth.test.ts` :: TEST-01 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-04 | F-02 | 1 | AC-10 | TEST-11, TEST-12 | `server/tests/teams.test.ts` :: TEST-11, TEST-12 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-05 | F-03 | 1 | AC-06, AC-07 | TEST-07, TEST-08, TEST-U01 | `server/tests/milestones.test.ts` :: TEST-07, TEST-08, TEST-U01 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-06 | F-03 (status v2: Lab 7) | 1, v2 Lab 7 | AC-06, AC-10, AC-51 | TEST-07, TEST-11, TEST-12, TEST-54 | `server/tests/milestones.test.ts` :: TEST-07<br>`server/tests/teams.test.ts` :: TEST-11, TEST-12<br>`server/tests/late-grace.test.ts` :: TEST-54 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-07 | F-04 | 1 | AC-11, AC-12 | TEST-13, TEST-14, TEST-15 | `server/tests/submissions.test.ts` :: TEST-13, TEST-14, TEST-15 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-08 | F-04 | 1 | AC-16 | TEST-19 | `server/tests/submissions.test.ts` :: TEST-19 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-09 | F-04, F-05 | 1 | AC-11, AC-17 | TEST-13, TEST-21, TEST-72 | `server/tests/submissions.test.ts` :: TEST-13<br>`server/tests/feedback.test.ts` :: TEST-21<br>`server/tests/milestones.test.ts` :: TEST-72 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-10 | F-05 | 1 | AC-17 | TEST-21 | `server/tests/feedback.test.ts` :: TEST-21 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-11 | F-06 part 2 | 2 | AC-24, AC-25, AC-26, AC-27 | TEST-U04, TEST-28..TEST-31 | `server/tests/revision-request.test.ts` :: TEST-U04 (3 tests), TEST-28, TEST-29, TEST-30 (2 tests), TEST-31 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-12 | F-06 part 3 | 2 | AC-28, AC-29, AC-30, AC-31 | TEST-U05, TEST-32..TEST-35 | `server/tests/resubmission.test.ts` :: TEST-U05 (3 tests), TEST-32, TEST-33 (2), TEST-34 (3), TEST-35 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-13 | F-06 parts 1, 4 | 2 | AC-23, AC-32, AC-33, AC-34, AC-35 | TEST-26, TEST-36, TEST-37, TEST-38, TEST-E2E-03 | `server/tests/submissions.test.ts` :: TEST-26<br>`server/tests/revision-request.test.ts` :: TEST-36<br>`server/tests/history.test.ts` :: TEST-37, TEST-38<br>`web/e2e/revision-history.spec.ts` :: TEST-E2E-03 | PASS, `v1.0.0` (`8dbafcc`); History label defect D3-12 (minor, UI only) open |
+| FR-14 | F-07 | 2 | AC-36..AC-42 | TEST-U06, TEST-39..TEST-44, TEST-E2E-04 | `server/tests/milestone-management.test.ts` :: TEST-U06 (3), TEST-39..TEST-44<br>`web/e2e/milestone-management.spec.ts` :: TEST-E2E-04 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-15 | F-08 | 2 | AC-43..AC-47 | TEST-U07, TEST-45..TEST-49 | `server/tests/grading.test.ts` :: TEST-U07 (2), TEST-45..TEST-49 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-16 | F-08 | 2 | AC-48 | TEST-50, TEST-E2E-05 | `server/tests/grading.test.ts` :: TEST-50<br>`web/e2e/grading.spec.ts` :: TEST-E2E-05 | PASS, `v1.0.0` (`8dbafcc`) |
+| FR-17 | F-09 | 3 | AC-53, AC-55, AC-56, AC-57 | TEST-U09, TEST-57, TEST-59, TEST-60, TEST-61, TEST-E2E-09 | `server/tests/board.test.ts` :: TEST-U09 (3), TEST-57, TEST-59, TEST-60, TEST-61<br>`web/e2e/progress-board.spec.ts` :: TEST-E2E-09 | PASS, `v1.0.0` (`8dbafcc`); live r10, r11, r16 PASS; Final UAT-07 (PMELS) PASS |
+| FR-18 | F-10 | 3 | AC-58..AC-62 | TEST-U10, TEST-62..TEST-66, TEST-E2E-10 | `server/tests/report.test.ts` :: TEST-U10 (3), TEST-62..TEST-66<br>`web/e2e/supervisor-report.spec.ts` :: TEST-E2E-10 | PASS, `v1.0.0` (`8dbafcc`); live r12, r13, r16 PASS; Final UAT-08 (PMELS) PASS |
+| FR-19 | F-09 | 3 | AC-54, AC-57 | TEST-U09, TEST-58, TEST-E2E-09 | `server/tests/board.test.ts` :: TEST-U09, TEST-58<br>`web/e2e/progress-board.spec.ts` :: TEST-E2E-09 | PASS, `v1.0.0` (`8dbafcc`); live r10 PASS; Final UAT-07 (PMELS, summary checked by hand) PASS |
+| BR-01 | F-02 | 1 | AC-10, AC-15 | TEST-11, TEST-12, TEST-18 | `server/tests/teams.test.ts` :: TEST-11, TEST-12<br>`server/tests/submissions.test.ts` :: TEST-18 | PASS, `v1.0.0` (`8dbafcc`) |
+| BR-02 | F-02, F-03, F-05 | 1 | AC-08, AC-19 | TEST-09, TEST-23 | `server/tests/milestones.test.ts` :: TEST-09<br>`server/tests/feedback.test.ts` :: TEST-23 | PASS, `v1.0.0` (`8dbafcc`) |
+| BR-03 | F-02, F-03, F-04, F-05 | 1 | AC-09, AC-19 | TEST-10, TEST-20, TEST-22 | `server/tests/milestones.test.ts` :: TEST-10<br>`server/tests/submissions.test.ts` :: TEST-20<br>`server/tests/feedback.test.ts` :: TEST-22 | PASS, `v1.0.0` (`8dbafcc`) |
+| BR-04 | F-03 | 1 | AC-07 | TEST-08, TEST-U01 | `server/tests/milestones.test.ts` :: TEST-08, TEST-U01 | PASS, `v1.0.0` (`8dbafcc`) |
+| BR-05 | F-04 | 1 | AC-12 | TEST-14, TEST-15 | `server/tests/submissions.test.ts` :: TEST-14, TEST-15 | PASS, `v1.0.0` (`8dbafcc`) |
+| BR-06 | F-04, F-03 status (v2 Lab 7 CR-01) | 1, v2 Lab 7 | AC-13 (superseded), AC-49, AC-50, AC-51, AC-52 | TEST-16, TEST-U02 (revised), TEST-U08, TEST-52..TEST-56, TEST-E2E-08 | `server/tests/submissions.test.ts` :: TEST-16, TEST-U02<br>`server/tests/late-grace.test.ts` :: TEST-U08, TEST-52..TEST-56<br>`web/e2e/late-grace.spec.ts` :: TEST-E2E-08 | PASS, `v1.0.0` (`8dbafcc`) |
+| BR-07 | F-05 (per version: F-06) | 1, v2 in 2 | AC-18, AC-31 | TEST-24, TEST-27, TEST-U02, TEST-35, TEST-U05 | `server/tests/feedback.test.ts` :: TEST-24, TEST-27<br>`server/tests/submissions.test.ts` :: TEST-U02<br>`server/tests/resubmission.test.ts` :: TEST-35, TEST-U05 | PASS, `v1.0.0` (`8dbafcc`) |
+| BR-08 | F-05 (per version: F-06) | 1, v2 in 2 | AC-20, AC-31 | TEST-25, TEST-35 | `server/tests/feedback.test.ts` :: TEST-25<br>`server/tests/resubmission.test.ts` :: TEST-35 | PASS, `v1.0.0` (`8dbafcc`) |
+| BR-09 | F-04 | 1 | AC-14 | TEST-17, TEST-U03 | `server/tests/submissions.test.ts` :: TEST-17, TEST-U03 | PASS, `v1.0.0` (`8dbafcc`) |
+| BR-10 | F-06 | 2 | AC-24, AC-25, AC-26, AC-28 | TEST-U04, TEST-28, TEST-29, TEST-30, TEST-32 | `server/tests/revision-request.test.ts` :: TEST-U04, TEST-28, TEST-29, TEST-30<br>`server/tests/resubmission.test.ts` :: TEST-32 | PASS, `v1.0.0` (`8dbafcc`) |
+| BR-11 | F-06 | 2 | AC-29, AC-30 | TEST-U05, TEST-33, TEST-34 | `server/tests/resubmission.test.ts` :: TEST-U05, TEST-33, TEST-34 | PASS, `v1.0.0` (`8dbafcc`) |
+| BR-12 | F-08 (hook in F-06) | 2 | AC-43..AC-47 | TEST-U07, TEST-45..TEST-49 | `server/tests/grading.test.ts` :: TEST-U07, TEST-45..TEST-49 | PASS, `v1.0.0` (`8dbafcc`) |
+| BR-13 | F-07 | 2 | AC-37, AC-38, AC-39, AC-42 | TEST-U06, TEST-40, TEST-41, TEST-42, TEST-44, TEST-E2E-07 | `server/tests/milestone-management.test.ts` :: TEST-U06, TEST-40, TEST-41, TEST-42, TEST-44<br>`web/e2e/milestone-closed.spec.ts` :: TEST-E2E-07 | PASS, `v1.0.0` (`8dbafcc`) |
+| NFR-01 | F-01 | 1 | AC-05 | TEST-06 | `server/tests/auth.test.ts` :: TEST-06 | PASS, `v1.0.0` (`8dbafcc`). Target: bcrypt cost >= 10, no plaintext. Measured: TEST-06 reads every stored hash: `$2b$10$...` (native `bcrypt`, cost 10 since #124), none equals the password; no endpoint returns `passwordHash` (TEST-01, TEST-11) |
+| NFR-02 | F-01, F-02 | 1 | AC-03 (+ 401 cases in AC-27, AC-33, AC-40, AC-47) | TEST-04 | `server/tests/auth.test.ts` :: TEST-04 | PASS, `v1.0.0` (`8dbafcc`). Target: 401 and no data on every protected endpoint. TEST-04 plus the 401 cases of TEST-31, TEST-38, TEST-43, TEST-49, TEST-60, TEST-65; live r16 on `cpms-00009-l8b`: anonymous `/api/auth/me`, `/api/teams`, milestone, board, report, history all 401; Final UAT-06 (PMELS) |
+| NFR-03 | F-02 | 1 | AC-08, AC-09, AC-15, AC-19 | TEST-09, TEST-10, TEST-18, TEST-20, TEST-22, TEST-23 | `server/tests/milestones.test.ts` :: TEST-09, TEST-10<br>`server/tests/submissions.test.ts` :: TEST-18, TEST-20<br>`server/tests/feedback.test.ts` :: TEST-22, TEST-23 | PASS, `v1.0.0` (`8dbafcc`). Target: 403 wrong role, 404 other team. Tests listed plus TEST-31, TEST-38, TEST-43, TEST-49, TEST-60, TEST-65; live r16 (student: report 403, other team board/milestones 404, 6 supervisor writes 403); Final UAT-04 (PMELS) on the API |
+| NFR-04 | F-01 | 1 | AC-04; Secure cookie by config review | TEST-05 | `server/tests/auth.test.ts` :: TEST-05 | PASS, `v1.0.0` (`8dbafcc`) for httpOnly, SameSite=Lax, rolling 8 h and logout (TEST-05). Secure flag in production: configuration review only (`cookieOptions.secure = NODE_ENV === "production"`, image sets `NODE_ENV=production`); no automated test (gap listed) |
+| NFR-05 | F-00, R-01 | 1, 2 (deploy) | AC-11, AC-35; data kept across redeploy | TEST-13, TEST-36; release check r05, r13 | `server/tests/submissions.test.ts` :: TEST-13<br>`server/tests/revision-request.test.ts` :: TEST-36 | PASS, `v1.0.0` (`8dbafcc`). Target: data survives restart/redeploy. TEST-13, TEST-36 on the real DB; RS-01 on 5 Dec 2026: new revision `cpms-00010-zxr` kept the session and the record (FEEDBACK_GIVEN, grade 92) (`docs/evidence/release-v1.0.0/rs-01-restart.txt`); r15 re-login; Final UAT-05 |
+| NFR-06 | F-11 | 3 | AC-63 | TEST-NFR-06 | `scripts/load-test.mjs` (`npm run load-test`); output `docs/evidence/F-11/load-test-<version>.txt` | **FAIL**, `v1.0.0` on `cpms-00010-zxr`, 5 Dec 2026 (`docs/evidence/F-11/load-test-v1.0.0.txt`). Target: p97.5 < 500 ms, 0 non-2xx, 20 connections. Measured p97.5: `/api/auth/me` 80 ms PASS, `/api/teams` 492 ms PASS, milestones list 2253 ms FAIL, milestone detail 1484 ms FAIL, board 1995 ms FAIL, supervisor summary 1746 ms FAIL, login 745 ms FAIL; 0 non-2xx and 0 errors on all. Defects D3-01, D3-11 open; target and test unchanged (D-18, D-20) |
+| NFR-07 | F-11 (core screens F-03..F-08) | 1 (core), 3 (all) | AC-21, AC-22, AC-34, AC-41, AC-48, AC-64, AC-65 | TEST-E2E-01..TEST-E2E-05, TEST-67, TEST-68, TEST-69, TEST-70 | `web/e2e/feedback.spec.ts` :: TEST-E2E-01<br>`web/e2e/auth.spec.ts` :: TEST-E2E-02<br>`web/e2e/revision-history.spec.ts` :: TEST-E2E-03 (loading/empty/error by route interception)<br>`web/e2e/milestone-management.spec.ts` :: TEST-E2E-04<br>`web/e2e/grading.spec.ts` :: TEST-E2E-05<br>`web/e2e/screen-states.spec.ts` :: TEST-67, TEST-68, TEST-70<br>`server/tests/errors.test.ts` :: TEST-69 | PASS, `v1.0.0` (`8dbafcc`). TEST-67, TEST-68, TEST-69, TEST-70 and journeys TEST-E2E-01..05; live r13 (403 without Try again), r14 (field errors linked) |
+| NFR-08 | F-00, R-01, F-11 | 1, 3 (CI) | DoD review; MC-01; AC-66 | Secret scan MC-01; TEST-SEC-01 | `docs/evidence/sprint-2/mc-01-v0.2.0.txt` (manual grep + web bundle check on `4b4b7e0`)<br>`.github/workflows/ci-docker.yml` step "Secret scan (gitleaks)"<br>`docs/evidence/F-11/secret-scan-local.txt`<br>`docs/evidence/F-11/secret-scan-ci.md` | PASS, `v1.0.0`. Target: no secret in Git or bundle, config by env. gitleaks over full history green on every PR and in deploy run 47514568109 on `8dbafcc`; TEST-SEC-01 proves the gate fails on a planted key (red 47367688828, green 47367890850); MC-01 on `v0.2.0` |
+| NFR-09 | F-04 | 1 | AC-12 | TEST-15 | `server/tests/submissions.test.ts` :: TEST-15 | PASS, `v1.0.0` (`8dbafcc`). TEST-15 (parallel POST, one 201 + one 409); same pattern for versions, feedback and grades in TEST-30, TEST-34, TEST-48 |
 
 Numbers in brackets, such as "TEST-U04 (3 tests)", count separate `it` blocks that share one ID.
 
 ## Coverage gaps
 
-| Gap | Requirement | Reason | Plan |
+| Gap | Requirement | Reason | Status / next action |
 |---|---|---|---|
-| Failed | NFR-06 (20 users, p95 < 500 ms; AC-63) | Deployed run on `cpms-00008-wlm` 4 Dec 2026: 5 of 7 endpoints over 500 ms (D3-01, D3-11) | Fix in #124, re-run TEST-NFR-06 on v1.0.0 (#128) by 12 Dec 2026 (Kan); target and test unchanged (D-18) |
-| Final verification not run | all rows (AC-67) | Runs on the final candidate | TEST-REG-01 on the final release commit, 12 Dec 2026 (Kan) |
-| UAT re-test not run | FR-17, FR-18, FR-19 and Sprint 2 rows | Lab 6 UAT covered Sprint 1 only | UAT-01..UAT-06 + board/report cases on the final candidate, 12 Dec 2026 (James) |
-| Manual only | NFR-04 Secure cookie in production | Config review, no automated test | Keep in release checklist |
-| Superseded | AC-13 (BR-06 v1) | Replaced by AC-49 in Lab 7 CR-01; TEST-16 now checks the v2 rule | none |
+| Failed | NFR-06 (AC-63) | 5 of 7 endpoints miss p97.5 < 500 ms on `v1.0.0` (login, milestones list, milestone detail, board, supervisor summary) | Open defects D3-01, D3-11; known limitation of `v1.0.0` (D-20). Next: larger Cloud SQL tier, then re-run TEST-NFR-06; target and test unchanged |
+| Manual only | NFR-04 Secure cookie in production | Configuration review, no automated test over HTTPS | Kept in the release checklist; behaviour confirmed by working logins over HTTPS on the live site |
+| Superseded | AC-13 (BR-06 v1) | Replaced by AC-49 in Lab 7 CR-01; TEST-16 checks the v2 rule | none |
+| Known defect, tests pass | FR-13 History label (D3-12) | Found by Final UAT (F-01); no automated test checks the Version 1 label text | Fix in maintenance and add an E2E assertion on the History label |
 
-Not passed: TEST-NFR-06 on `cpms-00008-wlm` (4 Dec 2026, D3-01, D3-11). No test failed or was skipped in the S2-07 regression, the `v0.3.0-rc.1` regression or the release CI runs.
+Not passed on the final version: TEST-NFR-06 only. No automated test failed or was skipped on `8dbafcc`.
 
 ## Per-AC status
 
-One row per acceptance criterion. "Run and passed" names the commit of the executed run; "no" means the
-verification has not run, so the AC is not counted as done.
+One row per acceptance criterion, final status on `v1.0.0`. "Run and passed" names the commit of the executed run.
+Earlier runs (`c066576`, CI `ebb177c`, `ab469db`) are in the 3.x table in Git history.
 
 | AC | Feature | Implemented | Verification (test ID) | Run and passed? | Status |
 |---|---|---|---|---|---|
-| AC-01 | F-01 | yes | TEST-01 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-02 | F-01 | yes | TEST-02, TEST-03 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-03 | F-01 | yes | TEST-04 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-04 | F-01 | yes | TEST-05 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-05 | F-01 | yes | TEST-06 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-06 | F-03 | yes | TEST-07 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-07 | F-03 | yes | TEST-08, TEST-U01 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-08 | F-03 | yes | TEST-09 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-09 | F-03, F-04 | yes | TEST-10, TEST-20 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-10 | F-02 | yes | TEST-11, TEST-12 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-11 | F-04 | yes | TEST-13 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-12 | F-04 | yes | TEST-14, TEST-15 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-13 | F-04 | n/a | superseded by AC-49 (TEST-16 now checks BR-06 v2) | n/a | Superseded (Lab 7 CR-01, SRS 1.1) |
-| AC-14 | F-04 | yes | TEST-17, TEST-U03 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-15 | F-04 | yes | TEST-18 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-16 | F-04 | yes | TEST-19 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-17 | F-05 | yes | TEST-21 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-18 | F-05 | yes | TEST-24, TEST-27, TEST-U02 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-19 | F-05 | yes | TEST-22, TEST-23 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-20 | F-05 | yes | TEST-25 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-21 | F-05 (journey) | yes | TEST-E2E-01 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-22 | F-01 | yes | TEST-E2E-02 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.1.0; still passing in v0.3.0-rc.1 |
-| AC-23 | F-06 p1 | yes | TEST-26 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-24 | F-06 p2 | yes | TEST-28 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-25 | F-06 p2 | yes | TEST-29, TEST-U04 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-26 | F-06 p2 | yes | TEST-30 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-27 | F-06 p2 | yes | TEST-31 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-28 | F-06 p3 | yes | TEST-32 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-29 | F-06 p3 | yes | TEST-33, TEST-U05 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-30 | F-06 p3 | yes | TEST-34, TEST-U05 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-31 | F-06 p3 | yes | TEST-35 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-32 | F-06 p4 | yes | TEST-37 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-33 | F-06 p4 | yes | TEST-38 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-34 | F-06 p4 | yes | TEST-E2E-03 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-35 | F-06 | yes | TEST-36 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-36 | F-07 | yes | TEST-39 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-37 | F-07 | yes | TEST-40, TEST-U06 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-38 | F-07 | yes | TEST-41 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-39 | F-07 | yes | TEST-42, TEST-U06, TEST-E2E-07 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-40 | F-07 | yes | TEST-43 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-41 | F-07 | yes | TEST-E2E-04 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-42 | F-07 | yes | TEST-44 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-43 | F-08 | yes | TEST-45 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-44 | F-08 | yes | TEST-46, TEST-U07 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-45 | F-08 | yes | TEST-47, TEST-U07 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-46 | F-08 | yes | TEST-48 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-47 | F-08 | yes | TEST-49 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-48 | F-08 | yes | TEST-50, TEST-E2E-05 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-49 | F-04 (Lab 7) | yes | TEST-U08, TEST-16, TEST-52, TEST-53 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-50 | F-04 (Lab 7) | yes | TEST-52, TEST-53, TEST-54, TEST-56, TEST-E2E-08 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-51 | F-03 (Lab 7) | yes | TEST-U08, TEST-54, TEST-E2E-08 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-52 | F-04 (Lab 7) | yes | TEST-U08, TEST-55, TEST-56 | yes: `c066576` + CI `ebb177c`; again `ab469db` | Accepted v0.2.0; still passing in v0.3.0-rc.1 |
-| AC-53 | F-09 | yes | TEST-U09, TEST-57 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r10) |
-| AC-54 | F-09 | yes | TEST-U09, TEST-58 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r10) |
-| AC-55 | F-09 | yes | TEST-59 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r10) |
-| AC-56 | F-09 | yes | TEST-60, TEST-61 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r16) |
-| AC-57 | F-09 | yes | TEST-E2E-09 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r10, r11) |
-| AC-58 | F-10 | yes | TEST-U10, TEST-62 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r12) |
-| AC-59 | F-10 | yes | TEST-U10, TEST-63 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r12) |
-| AC-60 | F-10 | yes | TEST-64 | yes, `ab469db` | Accepted v0.3.0-rc.1 |
-| AC-61 | F-10 | yes | TEST-65, TEST-66 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r13, r16) |
-| AC-62 | F-10 | yes | TEST-E2E-10 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r12, r13) |
-| AC-63 | F-11 | yes (script) | TEST-NFR-06 | **no (ran, FAIL)**: `cpms-00008-wlm` 4 Dec 2026, 5 of 7 endpoints over 500 ms (D3-01, D3-11) | Tested, failed (fix #124, re-test #128) |
-| AC-64 | F-11 | yes | TEST-67, TEST-68 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r14) |
-| AC-65 | F-11 | yes | TEST-69, TEST-70 | yes, `ab469db` | Accepted v0.3.0-rc.1 (r13) |
-| AC-66 | F-11 | yes | TEST-SEC-01 | yes: red run 47367688828 (planted fake key), green run 47367890850 (`edf5b0f`), 2026-12-04 | Tested (red + green in CI); to be accepted in v1.0.0 (#128) |
-| AC-67 | F-11 | no (record) | TEST-REG-01 | **no**: final candidate | Planned (12 Dec) |
+| AC-01 | F-01 | yes | TEST-01 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-02 | F-01 | yes | TEST-02, TEST-03 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-03 | F-01 | yes | TEST-04 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-04 | F-01 | yes | TEST-05 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-05 | F-01 | yes | TEST-06 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-06 | F-03 | yes | TEST-07 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-07 | F-03 | yes | TEST-08, TEST-U01 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-08 | F-03 | yes | TEST-09 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-09 | F-03, F-04 | yes | TEST-10, TEST-20 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-10 | F-02 | yes | TEST-11, TEST-12 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-11 | F-04 | yes | TEST-13 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-12 | F-04 | yes | TEST-14, TEST-15 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-13 | F-04 | n/a | superseded by AC-49 (TEST-16 now checks BR-06 v2) | n/a | Superseded (Lab 7 CR-01, SRS 1.1); not counted |
+| AC-14 | F-04 | yes | TEST-17, TEST-U03 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-15 | F-04 | yes | TEST-18 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-16 | F-04 | yes | TEST-19 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-17 | F-05 | yes | TEST-21 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-18 | F-05 | yes | TEST-24, TEST-27, TEST-U02 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-19 | F-05 | yes | TEST-22, TEST-23 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-20 | F-05 | yes | TEST-25 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-21 | F-05 (journey) | yes | TEST-E2E-01 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-22 | F-01 | yes | TEST-E2E-02 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.1.0) |
+| AC-23 | F-06 p1 | yes | TEST-26 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-24 | F-06 p2 | yes | TEST-28 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-25 | F-06 p2 | yes | TEST-29, TEST-U04 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-26 | F-06 p2 | yes | TEST-30 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-27 | F-06 p2 | yes | TEST-31 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-28 | F-06 p3 | yes | TEST-32 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-29 | F-06 p3 | yes | TEST-33, TEST-U05 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-30 | F-06 p3 | yes | TEST-34, TEST-U05 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-31 | F-06 p3 | yes | TEST-35 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-32 | F-06 p4 | yes | TEST-37 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0); History label defect D3-12 found in Final UAT, test still passes |
+| AC-33 | F-06 p4 | yes | TEST-38 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0); History label defect D3-12 found in Final UAT, test still passes |
+| AC-34 | F-06 p4 | yes | TEST-E2E-03 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0); History label defect D3-12 found in Final UAT, test still passes |
+| AC-35 | F-06 | yes | TEST-36 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-36 | F-07 | yes | TEST-39 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-37 | F-07 | yes | TEST-40, TEST-U06 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-38 | F-07 | yes | TEST-41 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-39 | F-07 | yes | TEST-42, TEST-U06, TEST-E2E-07 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-40 | F-07 | yes | TEST-43 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-41 | F-07 | yes | TEST-E2E-04 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-42 | F-07 | yes | TEST-44 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-43 | F-08 | yes | TEST-45 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-44 | F-08 | yes | TEST-46, TEST-U07 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-45 | F-08 | yes | TEST-47, TEST-U07 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-46 | F-08 | yes | TEST-48 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-47 | F-08 | yes | TEST-49 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-48 | F-08 | yes | TEST-50, TEST-E2E-05 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-49 | F-04 (Lab 7) | yes | TEST-U08, TEST-16, TEST-52, TEST-53 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-50 | F-04 (Lab 7) | yes | TEST-52, TEST-53, TEST-54, TEST-56, TEST-E2E-08 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-51 | F-03 (Lab 7) | yes | TEST-U08, TEST-54, TEST-E2E-08 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-52 | F-04 (Lab 7) | yes | TEST-U08, TEST-55, TEST-56 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.2.0) |
+| AC-53 | F-09 | yes | TEST-U09, TEST-57 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.3.0-rc.1) |
+| AC-54 | F-09 | yes | TEST-U09, TEST-58 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.3.0-rc.1) |
+| AC-55 | F-09 | yes | TEST-59 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.3.0-rc.1) |
+| AC-56 | F-09 | yes | TEST-60, TEST-61 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.3.0-rc.1) |
+| AC-57 | F-09 | yes | TEST-E2E-09 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.3.0-rc.1) |
+| AC-58 | F-10 | yes | TEST-U10, TEST-62 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.3.0-rc.1) |
+| AC-59 | F-10 | yes | TEST-U10, TEST-63 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.3.0-rc.1) |
+| AC-60 | F-10 | yes | TEST-64 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.3.0-rc.1) |
+| AC-61 | F-10 | yes | TEST-65, TEST-66 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.3.0-rc.1) |
+| AC-62 | F-10 | yes | TEST-E2E-10 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.3.0-rc.1) |
+| AC-63 | F-11 | yes (script) | TEST-NFR-06 | ran, **FAIL**: `v1.0.0` revision `cpms-00010-zxr` 5 Dec 2026, 5 of 7 endpoints over 500 ms ([load-test-v1.0.0.txt](evidence/F-11/load-test-v1.0.0.txt)) | **FAIL** on `v1.0.0`; known limitation D-20, open defects D3-01, D3-11 |
+| AC-64 | F-11 | yes | TEST-67, TEST-68 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.3.0-rc.1) |
+| AC-65 | F-11 | yes | TEST-69, TEST-70 | yes: `8dbafcc` (TEST-REG-01, 2026-12-07) | **PASS**, `v1.0.0` (first accepted v0.3.0-rc.1) |
+| AC-66 | F-11 | yes | TEST-SEC-01 | yes: red run 47367688828 (planted fake key), green run 47367890850 (`edf5b0f`), 2026-12-04; step "Secret scan (gitleaks)" green in CI run 47513945621 (release PR #139) and deploy run 47514568109 (`8dbafcc`) | **PASS**, `v1.0.0` |
+| AC-67 | F-11 | yes (record) | TEST-REG-01 | yes: `8dbafcc`, 155/155 + 29/29, 0 failed / skipped, 2026-12-07 ([regression-8dbafcc.txt](evidence/release-v1.0.0/regression-8dbafcc.txt)) | **PASS**, `v1.0.0` |
 
-Totals: 67 AC. 51 Accepted in v0.1.0 / v0.2.0 (AC-13 superseded), 12 Sprint 3 AC Accepted in v0.3.0-rc.1, 1 Tested in CI (AC-66, to be accepted in v1.0.0), 1 Tested, failed (AC-63), 1 Planned (AC-67). Details and owners: [sprints/sprint-3/status.md](sprints/sprint-3/status.md).
+Totals: 67 AC. 65 **PASS** on `v1.0.0` (AC-01..AC-67 except AC-13 and AC-63), 1 **FAIL** (AC-63, NFR-06 known limitation), 1 superseded (AC-13, replaced by AC-49). 0 SKIPPED, 0 INCOMPLETE. Final review: [final/dod-review.md](final/dod-review.md).
 
 ## Test index (actual names in code)
 
@@ -182,6 +175,8 @@ Generated with `grep -rnoE "(it|test)\('TEST-[^']*'" server/tests web/e2e`. Test
 
 | File | Test name |
 |---|---|
+| `server/tests/health.test.ts` | TEST-00a (AC-00a, AC-00b) health, readiness (200 / 503) and single-container web app (3 describe blocks, 6 tests) |
+| `server/tests/seed.test.ts` | TEST-00b (AC-00b) seed data: 8 users, 3 teams, every student in one team; production-safe rerun (2 describe blocks, 4 tests) |
 | `server/tests/auth.test.ts` | TEST-01 (AC-01) login with correct credentials (describe) |
 | `server/tests/auth.test.ts` | TEST-02 / TEST-03 (AC-02) wrong password and unknown email (describe) |
 | `server/tests/auth.test.ts` | TEST-04 (AC-03, NFR-02) protected endpoints without a session (describe) |
@@ -279,9 +274,19 @@ Generated with `grep -rnoE "(it|test)\('TEST-[^']*'" server/tests web/e2e`. Test
 | `web/e2e/progress-board.spec.ts` | TEST-E2E-09 (AC-57) student and supervisor use the progress board; empty and error states |
 | `web/e2e/supervisor-report.spec.ts` | TEST-E2E-10 (AC-62) supervisor views summary report; student gets 403; empty and error states |
 | `server/tests/errors.test.ts` | TEST-69 returns the fixed 500 body with no stack or internal message |
+| `server/tests/milestones.test.ts` | TEST-72 (D3-07, FD-04 #126) GET /api/milestones/:id returns server-computed canEdit (describe, `it.each` 6 cases) |
 | `web/e2e/screen-states.spec.ts` | TEST-67 (AC-64) every data screen shows loading, empty and error states |
 | `web/e2e/screen-states.spec.ts` | TEST-68 (AC-64) server field errors show under each input and are linked with aria-describedby |
 | `web/e2e/screen-states.spec.ts` | TEST-70 (AC-65) Try again reloads after a 500; a 404 shows no Try again |
+
+Verifications that are not Vitest / Playwright tests:
+
+| ID | Where | What |
+|---|---|---|
+| TEST-NFR-06 | `scripts/load-test.mjs`, results `docs/evidence/F-11/load-test-*.txt` | autocannon p97.5 per endpoint against the deployed service |
+| TEST-SEC-01 | `.github/workflows/ci-docker.yml` job `test-and-docker`, step "Secret scan (gitleaks)" | red run with a planted fake key, green run after removal |
+| TEST-REG-01 | `docs/evidence/release-v1.0.0/regression-8dbafcc.txt` | full typecheck, build, server tests and E2E on the release commit |
+| UAT-01..UAT-08 | `docs/uat/final-retest-v1.0.0.md` | Final UAT on the live `v1.0.0`, run by partner team PMELS |
 
 ## Approved changes
 
@@ -309,3 +314,8 @@ Generated with `grep -rnoE "(it|test)\('TEST-[^']*'" server/tests web/e2e`. Test
 | 2026-12-04 | TEST-NFR-06 run on the deployed candidate `cpms-00008-wlm` (FD-01 #123): FAIL, defects D3-01 confirmed and D3-11 added | NFR-06 |
 | 2026-12-04 | D3-01 and D3-11 fixed (FD-02 #124): native bcrypt cost 10, DB pools 7+3, Cloud Run 4 vCPU / max 2 instances; re-test on v1.0.0 (#128) | NFR-06, NFR-01 |
 | 2026-12-04 | TEST-SEC-01 red (run 47367688828) and green (run 47367890850) in CI (FD-03 #125): AC-66 Tested | NFR-08 |
+| 2026-12-05 | TEST-72 server-computed `canEdit` (FD-04 #126, PR #136, decision D-21); Vitest 4 upgrade (FD-05 #127, PR #137, D3-10 closed) | FR-09, AC-11 |
+| 2026-12-05 | Release `v1.0.0` (`8dbafcc`, #128, PRs #138, #139, #140) deployed as `cpms-00009-l8b`; post-deploy r01..r16 and RS-01 restart check PASS (`cpms-00010-zxr`); smoke login on (D3-06 closed) | all rows |
+| 2026-12-05 | TEST-NFR-06 on `v1.0.0`: FAIL 5 of 7; accepted as known limitation (D-20), D3-01 and D3-11 stay open | NFR-06, AC-63 |
+| 2026-12-06 | Final UAT UAT-01..UAT-08 on `v1.0.0` by PMELS (tester Tana Udompornkul): 8 / 8 PASS, observation F-01 recorded as D3-12 (#129, PR #141) | FR-01..FR-19 |
+| 2026-12-07 | TEST-REG-01 on `8dbafcc`: 155/155, 29/29 (AC-67 PASS); SRS 2.0, features 2.0, SDS 2.0, matrix 4.0, contracts Final rows (FD-08 #130) | all rows |
