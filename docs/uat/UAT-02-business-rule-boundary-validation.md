@@ -78,10 +78,10 @@ Verify system resilience and business rule enforcement on input boundaries and d
     * Click **"Submit"**. Observe error.
 17. Verify that no submission was created (status remains **`OPEN`**).
 
-### Test 2.3: Deadline Passed Rejection (BR-06 v2, updated for Lab 7 CR-01)
+### Test 2.3: Deadline Passed Rejection & Server `canEdit` (BR-06 v2, Lab 7 CR-01, #126)
 18. Navigate to a milestone with no submission whose due date passed **more than 24 hours ago** (the grace window has ended).
-19. Observe the submission section.
-20. *(Grace window)* Navigate to a milestone whose due date passed **less than 24 hours ago** and submit as in Test 2.2 with valid data.
+19. Observe the submission section. In DevTools Console, run `await api('GET', '/api/milestones/<expired-id>')` and verify `canEdit` is **`false`**.
+20. *(Grace window & `canEdit`)* Navigate to a milestone whose due date passed **less than 24 hours ago**; run `await api('GET', '/api/milestones/<grace-id>')` and verify `canEdit` is **`true`** for `s1@cpms.test` (and **`false`** for `sup1@cpms.test`). Submit as in Test 2.2 with valid data.
 
 ---
 

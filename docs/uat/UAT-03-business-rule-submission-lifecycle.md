@@ -64,7 +64,7 @@ Verify the strict lifecycle and immutability rules of submissions and feedback:
     * Change Deliverable link to: `https://github.com/example/alpha/final-v1`
     * Change Description to: `Updated deliverable link and documentation by Student Two.`
 12. Click **"Save changes"**.
-13. Verify the displayed submission reflects the new title, new link, and shows *"Last updated by Student Two at TIME"* (AC-16: the last editor replaces the previous submitter).
+13. Verify the displayed submission reflects the new title, new link, and shows *"Submitted by Student One at TIME · Last updated by Student Two at TIME"* (F-06 part 1 / AC-23, resolving Lab 6 UF-03: original submitter is preserved alongside last editor).
 14. Click **"Log out"**.
 
 ### Part 2: Supervisor Feedback and Lock Verification
@@ -77,10 +77,10 @@ Verify the strict lifecycle and immutability rules of submissions and feedback:
 21. Verify that the supervisor's feedback form is now **gone** (no second feedback form is rendered per AC-20).
 22. Click **"Log out"**.
 23. Log in as Student One (`s1@cpms.test`) and navigate to the milestone.
-24. Verify that:
+24. Verify that (for both `s1@cpms.test` and teammate `s2@cpms.test`, re-testing Lab 6 UF-EX-01):
     * The supervisor's feedback card is visible.
     * A notice displaying **"Locked after feedback"** is shown.
-    * The **"Edit submission"** button is **completely absent**.
+    * The **"Edit submission"** button is **completely absent** (and `GET /api/milestones/<id>` returns `canEdit: false`).
 
 ---
 
