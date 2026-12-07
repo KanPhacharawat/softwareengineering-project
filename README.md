@@ -6,10 +6,12 @@ Teams submit milestone work and receive feedback from their assigned supervisor.
 
 | Item | Value |
 |---|---|
-| Current release candidate | `v0.3.0-rc.1` on `main` `8fd20e5` (D2 checkpoint, 28 Nov 2026), Cloud Run revision `cpms-00008-wlm` |
-| Earlier releases | `v0.1.0` = `3da07d0` (Sprint 1), `v0.2.0` = `4b4b7e0` (Sprint 2) |
+| Final release | `v1.0.0` on `main` `8dbafcc` (5 Dec 2026, release PR #139), Cloud Run revision `cpms-00010-zxr` (4 vCPU, 2 GiB, max 2 instances) |
+| Earlier releases | `v0.1.0` = `3da07d0` (Sprint 1), `v0.2.0` = `4b4b7e0` (Sprint 2), `v0.3.0-rc.1` = `8fd20e5` (D2); all in [`docs/final/release-history.md`](docs/final/release-history.md) |
+| Known limitation | NFR-06: 5 of 7 endpoints miss p97.5 < 500 ms under 20 connections (defects D3-01, D3-11 in [`docs/change-register.md`](docs/change-register.md)) |
 | Live demo | https://cpms-wpsgfzameq-as.a.run.app (synthetic seed data; accounts through the course handoff) |
-| Status and plan to 13 Dec | [`docs/sprints/sprint-3/status.md`](docs/sprints/sprint-3/status.md) |
+| Final documents | [`docs/final/`](docs/final/): DoD review, release history, process evidence, contributions; traceability in [`docs/traceability.md`](docs/traceability.md) |
+
 Product and engineering documents are in [`docs/`](docs/) (SRS, SDS, sprint plans, feature contracts,
 UI direction in [`docs/design.md`](docs/design.md)).
 
@@ -90,9 +92,10 @@ npm run dev
   `POST /api/submissions/:submissionId/versions`, history `GET /api/submissions/:submissionId/history` (F-06); edit
   `PATCH /api/milestones/:milestoneId` and close `POST /api/milestones/:milestoneId/close` (F-07); grade
   `PUT /api/submissions/:submissionId/grade` (F-08).
-- Sprint 3 (v0.3.0-rc.1): progress board `GET /api/teams/:teamId/board`, page `/teams/:teamId/board` (F-09, team
+- Sprint 3 (v0.3.0-rc.1, final in v1.0.0): progress board `GET /api/teams/:teamId/board`, page `/teams/:teamId/board` (F-09, team
   students and the assigned supervisor); supervisor report `GET /api/reports/supervisor-summary`, page `/reports`
-  (F-10, supervisors only, students 403).
+  (F-10, supervisors only, students 403). `GET /api/milestones/:milestoneId` also returns `canEdit`, computed by the
+  server; the page shows the submission form only when it is true.
 - Full endpoint, error-code and permission tables: [`docs/system-sds.md`](docs/system-sds.md).
 
 ## Test
@@ -104,8 +107,9 @@ npm run typecheck   # TypeScript checks for server and web
 ```
 
 `npm test` applies migrations to the `cpms_test` database (`TEST_DATABASE_URL`) and replaces its data with the seed
-before running. It never touches `cpms_dev`. At `v0.3.0-rc.1`: 18 files / 149 server tests and 29 Playwright tests
-pass ([regression](docs/evidence/release-v0.3.0-rc.1/regression.txt)).
+before running. It never touches `cpms_dev`. On the final release `v1.0.0` (`8dbafcc`): 18 files / 155 server tests and 29
+Playwright tests pass, 0 skipped ([regression](docs/evidence/release-v1.0.0/regression-8dbafcc.txt)). The Setup step `npm run db:migrate` also
+generates the Prisma client; without it the tests and the seed fail on a fresh clone.
 
 Load test (NFR-06, F-11), against a deployed instance only:
 
@@ -152,7 +156,10 @@ Compose needs no `.env` (local-only defaults). Details: [`docs/labs/lab-05/deplo
   tests, migrate + seed a throw-away PostgreSQL, server tests, typecheck, build, Docker build.
 - A merge to `main` runs **Deploy demo** (`.github/workflows/deploy.yml`): CI again, keyless login (Workload Identity
   Federation), image `cpms:<full commit SHA>` to Artifact Registry, Cloud Run job `cpms-migrate`
-  (`prisma migrate deploy` + seed), then the Cloud Run service `cpms`, then a smoke test (`/api/health`, `/api/ready`, `/`).
+  (`prisma migrate deploy` + seed), then the Cloud Run service `cpms`, then a smoke test (`/api/health`, `/api/ready`, `/`, and login + `/api/auth/me`
+  + logout when the `demo` environment has variable `SMOKE_EMAIL` and secret `SMOKE_PASSWORD`).
+- Production releases use `deploy/release.sh` sizing: 4 vCPU, 2 GiB, max 2 instances (so 2 x 10 database connections
+  stay under the 25 of Cloud SQL `db-f1-micro`).
 - Before a release with migrations, take a Cloud SQL backup of `cpms-pg`. Rollback: run **Deploy demo** manually with
   the full SHA of an earlier image (no migration).
 - Secrets (`DATABASE_URL`, `SESSION_SECRET`, `SEED_PASSWORD`) live in Secret Manager; GCP settings are variables of the
@@ -166,5 +173,5 @@ Compose needs no `.env` (local-only defaults). Details: [`docs/labs/lab-05/deplo
 - One GitHub Issue per piece of work, with a Branch section; commits say `Refs #<issue>`, the PR says `Closes #<issue>`.
 - Pull request from the work branch into `staging`, reviewed by the teammate (authors do not approve their own PR),
   CI green before merge. A release branch bumps the version, then a release PR merges `staging` into `main`, the
-  deploy runs, post-deploy checks are recorded, and the release is tagged (`v0.1.0`, `v0.2.0`, `v0.3.0-rc.1`).
+  deploy runs, post-deploy checks are recorded, and the release is tagged (`v0.1.0`, `v0.2.0`, `v0.3.0-rc.1`, `v1.0.0`).
 - Feature contracts and tests are written in `docs/sprints/` before implementation (see the Definition of Done).
