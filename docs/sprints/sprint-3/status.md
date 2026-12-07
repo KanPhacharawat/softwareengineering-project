@@ -1,6 +1,6 @@
 # Sprint 3 status, readiness review and plan to 13 December
 
-Version 1.1, 2026-11-29 (S3-06 #111: D3-10 row). Version 1.0, 2026-11-29 (S3-05 #110, D2 Part C and Part E). Status at the D2 checkpoint, release candidate
+Version 1.2, 2026-12-07 (FD-08 #130: new section 7, final status on `v1.0.0`; sections 1 to 6 are kept unchanged as the D2 snapshot of 29 Nov 2026, so their "Open" and "Planned" words are the state at D2, not now). Version 1.1, 2026-11-29 (S3-06 #111: D3-10 row). Version 1.0, 2026-11-29 (S3-05 #110, D2 Part C and Part E). Status at the D2 checkpoint, release candidate
 `v0.3.0-rc.1`. Sources: Sprint 3 contracts in this folder, merged PRs #112 to #120, the RC regression
 ([../../evidence/release-v0.3.0-rc.1/regression.txt](../../evidence/release-v0.3.0-rc.1/regression.txt)) and the RC
 release notes with post-deploy checks r01..r16
@@ -106,3 +106,44 @@ of feature work; the remaining items are measurement, debt and final verificatio
 
 Dependencies: AC-67 and the UAT re-test need the final candidate deployed; the video needs the tag; a D3-01 fix
 (if any) must be merged before the final candidate is cut.
+
+## 7. Final status on `v1.0.0` (7 December 2026)
+
+Sections 1 to 6 above are the D2 snapshot. This section closes them. Final release: tag `v1.0.0` = `main` `8dbafcc`
+(release PR #139), revisions `cpms-00009-l8b` and `cpms-00010-zxr`
+([../../evidence/release-v1.0.0/notes.md](../../evidence/release-v1.0.0/notes.md),
+[../../final/release-history.md](../../final/release-history.md)).
+
+Rows of section 3 that were open at D2:
+
+| Item (section 3) | Final status | Evidence |
+|---|---|---|
+| F-09 Team progress board | **PASS on `v1.0.0`**: AC-53..AC-57, post-deploy r10, r11, r16 on 5 Dec, Final UAT UAT-07 PASS 6 Dec | TEST-REG-01 on `8dbafcc`; `docs/uat/final-retest-v1.0.0.md` |
+| F-10 Supervisor summary report | **PASS on `v1.0.0`**: AC-58..AC-62, post-deploy r12, r13, r16, Final UAT UAT-08 PASS | as above |
+| F-11 Product hardening | **Done, one target missed**: AC-64..AC-67 PASS; AC-63 (NFR-06) **FAIL** 5 of 7 endpoints, known limitation | `docs/evidence/F-11/load-test-v1.0.0.txt`, `regression-8dbafcc.txt` |
+| D3-01 Login slow under load | **Open, improved** (#124): login p97.5 745 ms (rc.1 9.3 s), 0 errors; still over 500 ms | change register D3-01 |
+| D3-06 Smoke test skips login | **Closed** (#125 settings, proof in deploy run 47514568109 on `8dbafcc`) | release notes v1.0.0 |
+| D3-07 D-1 UI deadline check | **Closed** (#126, PR #136, TEST-72, decision D-21) | `docs/evidence/final/tdd-*-test-72.txt` |
+| D3-07 D-4 Prisma CLI audit | **Accepted debt**, re-checked 5 Dec (#127); upgrade to Prisma 7 after the course | `docs/evidence/final/audit-2026-12-05.txt` |
+| D3-10 Vitest audit | **Closed** (#127, PR #137, Vitest 4.1.12) | `docs/evidence/final/audit-2026-12-05.txt` |
+| D3-11 Slow GET endpoints | **Open, improved** (#124): 0 non-2xx; 4 GETs still over 500 ms | change register D3-11 |
+| D3-12 History label (new) | **Open, minor**, found by Final UAT F-01 | change register D3-12 |
+
+Plan of section 6, as it happened (the Final Delivery issues FD-01..FD-10 = #123..#132 replaced the dates):
+
+| Planned (section 6) | What happened | Issue / PR | Done by |
+|---|---|---|---|
+| 30 Nov deployed load test | Ran 4 Dec on `cpms-00008-wlm`: FAIL 5 / 7; re-run on `v1.0.0` 5 Dec: FAIL 5 / 7 | #123 PR #133; #128 PR #140 | Kan |
+| 30 Nov secret scan red run | Red run 47367688828, green 47367890850, 4 Dec | #125 PR #135 | Kan |
+| 30 Nov smoke login values | Set 4 Dec; login PASS in the `v1.0.0` deploy, 5 Dec | #125, #128 | Kan |
+| 1 to 11 Dec fixes for D3-01 | Native bcrypt cost 10, DB pools, 4 vCPU / max 2, 4 Dec | #124 PR #134 | Kan |
+| 12 Dec D-1 `canEdit`, Vitest update | Done early, 5 Dec | #126 PR #136, #127 PR #137 | James |
+| 12 Dec final candidate, backup, deploy | Done 5 Dec: backup by Kan, release PR #139, deploy run 47514568109, RS-01 restart check PASS | #128 PRs #138, #139, #140 | Kan (James reviewed) |
+| 12 Dec final regression (AC-67) | 155 / 155 + 29 / 29 on `2ab600e` (5 Dec) and on the tag `8dbafcc` (7 Dec) | #128, #130 | Kan |
+| 12 Dec UAT re-tests | Final UAT UAT-01..UAT-08 on `v1.0.0`, 6 Dec, run by partner team PMELS (tester Tana Udompornkul decided PASS / FAIL), handoff and triage by James in PR #141: 8 / 8 PASS, F-01 = D3-12 | #129 PR #141 | PMELS, James |
+| 12 Dec post-deploy checks | r01, r02, r05..r16 PASS on 5 Dec (see release notes for r03 / r04) | #128 | Kan |
+| 12 Dec demo video | Planned, max 4 minutes, on `v1.0.0` | #131 (open) | James, Kan |
+| 13 Dec tag `v1.0.0`, final report | Tag and GitHub Release published 5 Dec on `8dbafcc`; final docs #130; PDF report planned | #128, #130, #132 (open) | Kan |
+
+Readiness at the end: every FR and BR passes on `v1.0.0`; NFR-06 is the only unmet requirement and is recorded as a
+known limitation. Final DoD review: [../../final/dod-review.md](../../final/dod-review.md).
