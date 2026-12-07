@@ -73,8 +73,8 @@ Capture screenshots showing both the browser address bar and the Console output 
 | `UAT-02` | [UAT-02-business-rule-boundary-validation.md](UAT-02-business-rule-boundary-validation.md) | Business rule / boundary (updated) | Input validation, Lab 7 24 h grace window (`BR-06 v2`), and **#126 server `canEdit`** check |
 | `UAT-03` | [UAT-03-business-rule-submission-lifecycle.md](UAT-03-business-rule-submission-lifecycle.md) | Business rule / lifecycle (updated) | Single submission, teammate edit (`Submitted by` + `Last updated by`, **Lab 6 UF-03**), feedback lock (**Lab 6 UF-EX-01** teammate lock), single feedback |
 | `UAT-04` | [UAT-04-forbidden-role-ownership.md](UAT-04-forbidden-role-ownership.md) | Forbidden role / ownership (updated) | Cross-team 404 (team, milestone, **board**), supervisor isolation, role 403 (submit, feedback, **grade**, **report**) |
-| `UAT-05` | [UAT-05-state-persistence-multitenancy.md](UAT-05-state-persistence-multitenancy.md) | State / history / persistence (updated) | Hard reload & re-login persistence, multi-user consistency, **History** versions preserved |
-| `UAT-06` | [UAT-06-auth-session-lifecycle.md](UAT-06-auth-session-lifecycle.md) | Auth & session (updated) | Route guards (`/`, `/teams/...`, `/reports`), generic login error, header identity (**Lab 6 UF-01**), logout invalidation, **#124** responsive login |
+| `UAT-05` | [UAT-05-state-persistence-multitenancy.md](UAT-05-state-persistence-multitenancy.md) | State / history / persistence (updated) | Hard reload & re-login persistence, multi-user consistency, attribution preserved *(History versions verified in `UAT-01` step 30)* |
+| `UAT-06` | [UAT-06-auth-session-lifecycle.md](UAT-06-auth-session-lifecycle.md) | Auth & session (updated) | Route guards (`/`, `/teams/...`, `/reports`), generic login error, header identity (**Lab 6 UF-01**), logout invalidation |
 | `UAT-07` | [UAT-07-progress-board.md](UAT-07-progress-board.md) | Sprint 3 feature (new) | **F-09** Team Progress Board: 5 status columns, summary counts & average score match graded data, student sees own team only (other team 404) |
 | `UAT-08` | [UAT-08-supervisor-report.md](UAT-08-supervisor-report.md) | Sprint 3 feature (new) | **F-10** Supervisor Summary Report: assigned teams only (Alpha/Beta, no Gamma), weighted overall average & counts, student gets 403, read-only |
 
@@ -85,8 +85,8 @@ Capture screenshots showing both the browser address bar and the Console output 
 | Lab 6 `UF-01` (header identity) | Confirmed by contract (name + role in header; email in `/api/auth/me` and team page) | `UAT-06` step 15 |
 | Lab 6 `UF-02` / `UF-03` (original submitter) | Sprint 2 F-06 p1 added `createdBy` (`Submitted by S1 ... · Last updated by S2 ...`) | `UAT-03` step 13, `UAT-05` step 11 |
 | Lab 6 `UF-EX-01` (teammate lock after feedback) | Lock enforced for all team members (S1 and S2) on API and UI | `UAT-03` step 24 |
-| `#124` (D3-01 / D3-11 login & GETs under load) | Native `bcrypt` cost 10, DB pools 7+3, Cloud Run 4 vCPU | `UAT-06` login responsiveness + `docs/evidence/F-11/load-test-v1.0.0.txt` |
-| `#126` (D3-07 D-1 server `canEdit`) | `GET /api/milestones/:id` returns server-computed `canEdit`; UI uses `canEdit` | `UAT-02` Test 2.3 (open/grace/expired/closed/supervisor `canEdit`) |
+| `#124` (D3-01 / D3-11 login & GETs under load) | Native `bcrypt` cost 10, DB pools 7+3, Cloud Run 4 vCPU | `docs/evidence/F-11/load-test-v1.0.0.txt` (automated NFR-06 re-test) |
+| `#126` (D3-07 D-1 server `canEdit`) | `GET /api/milestones/:id` returns server-computed `canEdit`; UI uses `canEdit` | `UAT-02` Test 2.3 (grace, expired, supervisor `canEdit`); `UAT-03` step 24 (feedback lock `canEdit: false`); `UAT-01` step 30 (closed milestone) |
 
 ## 5. Recording results & reporting findings
 
