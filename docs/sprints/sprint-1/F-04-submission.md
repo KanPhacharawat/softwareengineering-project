@@ -7,6 +7,7 @@ Version history
 | 1.0 | 2026-11-05 | Contract written before implementation |
 | 1.1 | 2026-11-25 | Lab 7 CR-01 (#82, #83): BR-06 v2 grace window (version 1 editable until `dueAt + 24 h`), `Submission.lateAt`, `Late` badge and grace texts, API fields `lateAt` / `editableUntil`; AC-13 superseded by AC-49; AC-50, AC-52 |
 | 1.2 | 2026-12-04 | FD-04 (#126, D3-07 D-1): `GET /api/milestones/:milestoneId` returns server-computed `canEdit` (boolean) using `canChangeSubmission`; UI uses `canEdit` instead of repeating the deadline check (supervisor now sees "Submission closed: deadline passed" only when `status === 'MISSED'`, matching `docs/design.md`; `inGrace` stays an accepted display-only banner check gated by `canEdit`) |
+| Final | 2026-12-07 | Final status for release `v1.0.0` (FD-08 #130): AC results on the tag commit `8dbafcc`, see "Final status (v1.0.0)" at the end. No change since 1.2 (`canEdit`, D-21). |
 
 Linked requirements: FR-07, FR-08, FR-09, BR-01, BR-03, BR-05, BR-06, BR-09, NFR-09. Depends on: F-03.
 
@@ -69,3 +70,22 @@ under v1.0 no save at or after `dueAt` was possible, so `NULL` is correct for ev
 | AC-49 | *(Lab 7, v1.1, revises AC-13)* For version 1 of a submission with milestone due `D`, POST and PUT are accepted at `D - 1 ms`, `D` and `D + 24 h - 1 ms`, and return 422 `DEADLINE_PASSED` at `D + 24 h` and later, with the stored data unchanged (no row created on POST). |
 | AC-50 | *(Lab 7)* A save accepted at or after `D` sets `lateAt` to the server time of that save if it is `null`; a later save keeps the first `lateAt`, and a later F-07 due-date change does not change it; saves before `D` leave it `null` (an on-time submission edited in the grace window becomes late). `GET /api/milestones/:id` returns `lateAt` to S1, S2 and Sup1, the team list returns it, and the UI shows the `Late` badge and "Submitted late at <time> (Bangkok time)". |
 | AC-52 | *(Lab 7)* Inside the grace window, the unchanged rules still apply: a closed milestone returns 409 `MILESTONE_CLOSED`, a submission with feedback returns 409 `SUBMISSION_LOCKED`, a second POST returns 409 `SUBMISSION_EXISTS`, Sup1 POST returns 403, S3 (Team Beta) gets 404, a version >= 2 after its revision due returns 422 (no grace); submissions stored before the migration have `lateAt = null`. |
+
+## Final status (v1.0.0)
+
+Release `v1.0.0` = `main` `8dbafcc`, Cloud Run `cpms-00010-zxr`. Test run: `docs/evidence/release-v1.0.0/regression-8dbafcc.txt`
+(155 / 155 server tests, 29 / 29 Playwright, 0 failed, 0 skipped). Full matrix: `docs/traceability.md` 4.0.
+
+| AC | Verification on the final version | Result |
+|---|---|---|
+| AC-11 | TEST-13 on `8dbafcc` | PASS |
+| AC-12 | TEST-14, TEST-15 on `8dbafcc` | PASS |
+| AC-13 | superseded by AC-49 (Lab 7 CR-01) | n/a |
+| AC-14 | TEST-17, TEST-U03 on `8dbafcc` | PASS |
+| AC-15 | TEST-18 on `8dbafcc` | PASS |
+| AC-16 | TEST-19 on `8dbafcc` | PASS |
+| AC-49 | TEST-U08, TEST-16, TEST-52, TEST-53 on `8dbafcc` | PASS |
+| AC-50 | TEST-52, TEST-53, TEST-54, TEST-56, TEST-E2E-08 on `8dbafcc` | PASS |
+| AC-52 | TEST-U08, TEST-55, TEST-56 on `8dbafcc` | PASS |
+
+No change since 1.2 (`canEdit`, D-21).

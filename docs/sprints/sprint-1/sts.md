@@ -6,6 +6,7 @@ Version history
 |---|---|---|
 | 1.0 | 2026-11-05 | Test design written before implementation |
 | 1.1 | 2026-11-25 | Lab 7 CR-01 (#82, #83): TEST-53 also asserts `lateAt` survives an F-07 due-date extension (PR #91 review); TEST-16 and TEST-U02 revised for the 24 h grace window; Lab 7 tests TEST-U08, TEST-52..56, TEST-E2E-08 added (written before the CR-01 code) |
+| 1.2 | 2026-12-07 | FD-08 #130: TEST-72 recorded here (written in #126 before the `canEdit` code: red `9458d93`, green `e42f62d`); no AC of its own, it covers debt D-1 / decision D-21 on F-04 |
 
 Seed fixtures used by all tests (synthetic): supervisors Sup1 (`sup1@cpms.test`, teams Alpha and Beta) and Sup2
 (`sup2@cpms.test`, team Gamma); students S1, S2 (Alpha), S3, S4 (Beta), S5, S6 (Gamma). Integration tests reset
@@ -64,6 +65,12 @@ Supertest). E2E = browser through UI, API and DB (Playwright).
 | TEST-55 | AC-52 | API/DB | Alpha milestones inside the grace window: closed one; one with a late submission + Sup1 feedback; one with a submission; one with v2 after a revision request whose due is past | closed: S1 POST; feedback: S1 PUT; existing: S2 POST; Sup1 POST; S3 POST; v2: S1 PUT | 409 `MILESTONE_CLOSED`; 409 `SUBMISSION_LOCKED`; 409 `SUBMISSION_EXISTS`; 403; 404; 422 `DEADLINE_PASSED`; DB rows unchanged |
 | TEST-56 | AC-50, AC-52 | API/DB | submission created on time; then two parallel late PUTs (`Promise.all`) after `D` moved to `now - 1 h` | read `lateAt` of the on-time row before the late PUTs; run the PUTs | `lateAt = null` before; both 200 (the row lock serializes them); `lateAt` is set by the first committed PUT and the second PUT keeps it (value unchanged, not overwritten) |
 | TEST-E2E-08 | AC-50, AC-51 | E2E | Alpha milestone created by Sup1, `dueAt` moved to `now - 1 h` via the test DB helper | S1 opens the milestone page → sees "Due date passed. Late submissions accepted until … (Bangkok time)." → submits → Sup1 opens the team page and the milestone page | form visible in the grace window; after submit `Late` badge and "Submitted late at … (Bangkok time)" for S1; Sup1 sees the `Late` badge in the team list and on the milestone page |
+
+### FD-04 test (v1.2, server `canEdit`, D-21)
+
+| Test | AC | Level | Precondition / input | Action | Expected result |
+|---|---|---|---|---|---|
+| TEST-72 | none (debt D-1; rule of AC-49, AC-18, AC-39) | API/DB | Alpha milestones: due in 1 day; due 1 h ago (grace); due 25 h ago; due in 1 day with S1 submission + Sup1 feedback; due in 1 day and closed | S1 and Sup1 GET `/api/milestones/:id` | `canEdit` true for S1 before due and inside the grace window; false for S1 after `dueAt + 24 h`, after feedback and when closed; false for Sup1 on the open milestone (6 cases, `it.each`) |
 
 Manual checks (supplement, not replacing automated tests):
 

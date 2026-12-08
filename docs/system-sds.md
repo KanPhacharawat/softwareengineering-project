@@ -1,6 +1,6 @@
 # System-Level Software Design Specification (SDS)
 
-Product: Course Project Management System (CPMS). Version 1.3, 2026-11-29 (D2 baseline, S3-05 #110: F-09 board and F-10 report modules, routes and endpoints, F-11 failure handling and CI secret scan, delivery as built; matches release candidate v0.3.0-rc.1). Version 1.2, 2026-11-26 (Sprint 2 baseline, S2-09 #75: F-06/F-07/F-08 data model, endpoints, error codes, migration list; matches release v0.2.0). Version 1.1, 2026-11-25 (Lab 7 CR-01, #83: `Submission.lateAt`, `DEADLINE_PASSED` = grace end for version 1). Version 1.0, 2026-11-05.
+Product: Course Project Management System (CPMS). Version 2.0, 2026-12-07 (final, FD-08 #130: design as released in `v1.0.0`; validation, seed, 403 and history wording corrected to the code; `canEdit`; connection pools and Cloud Run sizing from #124; smoke login; section 8 final design notes). Version 1.3, 2026-11-29 (D2 baseline, S3-05 #110: F-09 board and F-10 report modules, routes and endpoints, F-11 failure handling and CI secret scan, delivery as built; matches release candidate v0.3.0-rc.1). Version 1.2, 2026-11-26 (Sprint 2 baseline, S2-09 #75: F-06/F-07/F-08 data model, endpoints, error codes, migration list; matches release v0.2.0). Version 1.1, 2026-11-25 (Lab 7 CR-01, #83: `Submission.lateAt`, `DEADLINE_PASSED` = grace end for version 1). Version 1.0, 2026-11-05.
 
 ## 1. Architecture and stack
 
@@ -17,9 +17,9 @@ flowchart LR
 | Layer | Technology | Responsibility |
 |---|---|---|
 | UI | React 19, Vite, React Router, TypeScript | Screens, navigation, client-side form hints, loading/empty/error states. Holds no authority: it only displays what the API allows. |
-| API / application | Node.js 22, Express 5, TypeScript, zod, express-session | Authentication, authorization, input validation, business rules, error mapping. |
+| API / application | Node.js 22, Express 5, TypeScript, express-session (connect-pg-simple), native `bcrypt`, zod (login body only) | Authentication, authorization, input validation, business rules, error mapping. |
 | Domain rules | Pure TypeScript module `server/src/domain` | Deadline, lock and validation rules as pure functions so they can be unit tested without a database. Sprint 3: `board.ts` (`buildProgressBoard`, `summarizeProgress`, F-09) and `report.ts` (`buildTeamReportRow`, `buildSupervisorReport`, F-10) group and count milestones using the existing `computeMilestoneStatus`. |
-| Data | PostgreSQL 16, Prisma ORM 6 (schema + migrations) | Persistence, foreign keys, unique constraints (one submission per milestone, one feedback per submission). |
+| Data | PostgreSQL 16, Prisma ORM 6 (schema + migrations) | Persistence, foreign keys, unique constraints (one submission per milestone, one feedback and one revision request per version, one grade per submission), CHECK constraints (score 0..100, closed pair). |
 
 Why this stack: TypeScript on both sides keeps one language for the pair; Express is small enough to show
 where every rule is enforced; Prisma gives versioned migrations and a typed client; PostgreSQL gives real
@@ -29,8 +29,9 @@ Where business rules are enforced: in the service layer of the API (`server/src/
 in `server/src/domain`, backed by database constraints for uniqueness. The UI repeats some validation only for
 user convenience.
 
-Request flow inside the API: `router -> requireAuth -> zod validation -> service (loads user's scope, checks role and
-ownership, applies domain rule) -> Prisma -> JSON response`. Errors are thrown as `AppError(status, code)` and
+Request flow inside the API: `router -> requireAuth -> requireRole (403) -> service: scope check (404) -> body validation
+with the domain validator (400) -> transaction with row locks (`SELECT ... FOR UPDATE`, Milestone before Submission) ->
+state rules (409/422) -> Prisma -> JSON response`. Errors are thrown as `AppError(status, code)` and
 turned into the error shape by one error middleware.
 
 Repository layout:
@@ -96,8 +97,10 @@ last five on production, rehearsed on a copy of the main schema with Sprint 1 ro
 | 9 | `20261125164000_grade` | v0.2.0 | Grade + score CHECK | New table only. |
 
 Database setup: `prisma migrate deploy` applies versioned SQL migrations from `server/prisma/migrations`.
-`npm run db:seed` loads reproducible synthetic data (two supervisors, three teams, six students, sample milestones)
-with fixed IDs and emails. Tests use a separate database (`cpms_test`) that is reset before each test file.
+`npm run db:seed` loads reproducible synthetic data (two supervisors, three teams, six students; no milestones, those
+are created in the app) with fixed IDs and emails. The seed only upserts these rows, so re-running it keeps app data;
+in production it refuses to run without a non-default `SEED_PASSWORD`. Tests use a separate database (`cpms_test`):
+the global setup migrates it and replaces its data with the seed once per run, and test files that change data reset it again.
 
 ## 3. UI structure and conventions
 
@@ -132,7 +135,7 @@ Dates are shown in Asia/Bangkok time.
 |---|---|---|
 | 400 | VALIDATION_ERROR | body fails schema or BR-04/BR-08/BR-09 |
 | 401 | UNAUTHENTICATED / INVALID_CREDENTIALS | no valid session / wrong login |
-| 403 | FORBIDDEN | wrong role for the operation (BR-03) or acting on an unassigned team that is visible by ID |
+| 403 | FORBIDDEN | wrong role for the operation (BR-03), checked before any lookup; an unassigned team or another team's record is 404, never 403 |
 | 404 | NOT_FOUND | resource missing or outside the user's team scope (D-05) |
 | 409 | SUBMISSION_EXISTS / SUBMISSION_LOCKED / FEEDBACK_EXISTS | BR-05, BR-07, BR-08 (FEEDBACK_EXISTS: the current version already has feedback) |
 | 409 | FEEDBACK_REQUIRED | F-06/F-08: revision request or grade before feedback on the current version (BR-10, BR-12) |
@@ -146,7 +149,9 @@ Dates are shown in Asia/Bangkok time.
 | 422 | DEADLINE_PASSED | BR-06 v2: version 1 at or after `dueAt + 24 h`; BR-11: version >= 2 at or after the revision due |
 | 500 | INTERNAL_ERROR | unexpected; message is generic, details only in server log |
 
-Validation uses zod schemas per endpoint. Unknown fields are ignored; a client-provided user id, role or team
+Validation: the login body uses a zod schema (`routes/auth.ts`); every other body is checked by a pure validator in
+`server/src/domain` (`validateMilestoneInput`, `validateMilestoneUpdate`, `validateSubmissionInput`,
+`validateFeedbackInput`, `validateRevisionRequestInput`, `validateGradeInput`), which returns `fields` for the 400 body. Unknown fields are ignored; a client-provided user id, role or team
 ownership is never trusted, the server uses the session user.
 
 Sprint 1 endpoints (details in the feature contracts):
@@ -160,7 +165,7 @@ Sprint 1 endpoints (details in the feature contracts):
 | GET | /api/teams/:teamId | F-02 |
 | GET | /api/teams/:teamId/milestones | F-03 |
 | POST | /api/teams/:teamId/milestones | F-03 |
-| GET | /api/milestones/:milestoneId | F-04, F-05 |
+| GET | /api/milestones/:milestoneId | F-04, F-05 (`{ milestone, team, submission, canEdit }`; `canEdit` added in v1.0.0, D-21) |
 | POST | /api/milestones/:milestoneId/submission | F-04 |
 | PUT | /api/milestones/:milestoneId/submission | F-04 |
 | POST | /api/submissions/:submissionId/feedback | F-05 (v0.2.0: on the current version) |
@@ -171,12 +176,12 @@ Sprint 2 endpoints (release v0.2.0):
 |---|---|---|---|
 | POST | /api/submissions/:submissionId/revision-request | F-06 | Supervisor |
 | POST | /api/submissions/:submissionId/versions | F-06 (resubmit, new version) | Student |
-| GET | /api/submissions/:submissionId/history | F-06 (all versions with feedback, revision request, grade) | both (scoped) |
+| GET | /api/submissions/:submissionId/history | F-06 (all versions oldest first, each with submitter, feedback and revision request; no grade) | both (scoped) |
 | PATCH | /api/milestones/:milestoneId | F-07 (title, description, dueAt) | Supervisor |
 | POST | /api/milestones/:milestoneId/close | F-07 | Supervisor |
 | PUT | /api/submissions/:submissionId/grade | F-08 (create or change) | Supervisor |
 
-Sprint 3 endpoints (release candidate v0.3.0-rc.1, read-only, no request body):
+Sprint 3 endpoints (first in v0.3.0-rc.1, unchanged in v1.0.0; read-only, no request body):
 
 | Method | Path | Feature | Role |
 |---|---|---|---|
@@ -233,7 +238,7 @@ convenience only.
 `.env.example` documents these with placeholder values; `.env` is git-ignored. The browser bundle contains no
 secrets; it calls the API on the same origin.
 
-GCP deployment as built (Lab 5, used for v0.2.0 and v0.3.0-rc.1):
+GCP deployment as built (Lab 5, used for v0.2.0, v0.3.0-rc.1 and the final v1.0.0):
 
 ```mermaid
 flowchart LR
@@ -252,10 +257,28 @@ flowchart LR
   Workload Identity Federation (no key), builds and pushes `cpms:<full commit SHA>` to Artifact Registry, then
   `deploy/release.sh` pins the image digest, runs the Cloud Run job `cpms-migrate` (`prisma migrate deploy` + seed
   upsert) and only if it succeeds updates the service `cpms`; `deploy/smoke_test.py` checks `/api/health`, `/api/ready`
-  and `/` (login only when `SMOKE_EMAIL`/`SMOKE_PASSWORD` are set). Rollback = run the workflow with an older image tag
-  (no migration).
+  and `/`, then logs in, calls `/api/auth/me` and logs out with `SMOKE_EMAIL` / `SMOKE_PASSWORD` from the `demo`
+  environment (set since 4 Dec 2026, D3-06). Rollback = run the workflow with an older image tag (no migration).
 - Image: multi-stage Dockerfile, builds `web` and `server`, runs `node dist/index.js` on port 8080 as user `node`;
   migrations run in the separate `cpms-migrate` job, not at container start.
-- Durable storage: Cloud SQL (PostgreSQL 16); Cloud Run instances are stateless because sessions live in the DB.
+- Durable storage: Cloud SQL (PostgreSQL 16, instance `cpms-pg`, tier `db-f1-micro`, 25 `max_connections`); Cloud Run
+  instances are stateless because sessions live in the DB. RS-01 (5 Dec 2026): a new revision kept the session and all
+  records. An on-demand Cloud SQL backup is taken before each release.
+- Runtime sizing (v1.0.0, #124): Cloud Run `--cpu=4 --memory=2Gi --max-instances=2` (set by `deploy/release.sh` and
+  `deploy/deploy.sh` step 11). Per instance the Prisma pool is 7 connections (`server/src/db.ts` overrides the
+  `connection_limit=3` in the secret, debt D3-15) and the session store pool 3, so 2 x 10 = 20 connections stay under 25.
+  Passwords use native `bcrypt` (libuv thread pool) at cost 10.
 - Secrets: DATABASE_URL, SESSION_SECRET and SEED_PASSWORD from Secret Manager; deploy settings (GCP_PROJECT_ID,
   GCP_REGION, WIF_PROVIDER, WIF_SERVICE_ACCOUNT) are variables of the GitHub `demo` environment, not secrets in Git.
+
+## 8. Final design notes (v1.0.0)
+
+- The server is the only authority for every rule. The UI uses `canEdit` from the API for the submission form (D-21);
+  hidden buttons are convenience only. One leftover client-side time check is the grace-window notice text (debt D3-14).
+- No data model change after v0.2.0: v0.3.0-rc.1 and v1.0.0 add no table and no migration (9 migrations in total).
+- Status is always computed by `computeMilestoneStatus` (OPEN, SUBMITTED, REVISION_REQUESTED, FEEDBACK_GIVEN, MISSED);
+  revision status (OPEN, EXPIRED, RESUBMITTED) is derived, never stored. Board (F-09) and report (F-10) share
+  `toBoardCard` and `summarizeProgress`, so their counts cannot disagree.
+- Known limitations of the design as released: NFR-06 is not met under 20 concurrent users on `db-f1-micro` (D3-01,
+  D3-11; D-20); History labels Version 1 with the last editor (D3-12). Defects and debt with next actions:
+  [change-register.md](change-register.md), [final/dod-review.md](final/dod-review.md).

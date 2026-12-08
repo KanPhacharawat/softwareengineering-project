@@ -6,6 +6,7 @@ Version history
 |---|---|---|
 | 0.1 | 2026-11-27 | Initial contract: supervisor summary report across assigned teams (FR-18). Written before any F-10 code (D2 Part C). |
 | 0.2 | 2026-11-27 | PR #113 review (KanPhacharawat): fix 403 message to match `require-role.ts`; state clean-slate milestone reset in STS fixtures and TEST-63; add F-07 due-date extension step to TEST-64 and note grace boundary covered by Lab 7 TEST-U08; clarify AC-60 wording, TEST-64 milestone 2 sequencing (`RevisionRequest.dueAt`), page-level back link beside `ErrorState`, and `localeCompare` team sorting. Still before any F-10 code. |
+| Final | 2026-12-07 | Final status for release `v1.0.0` (FD-08 #130): AC results on the tag commit `8dbafcc`, see "Final status (v1.0.0)" at the end. No change since 0.2. PMELS test data (6 Dec) changes live report counts; r12 shows the 5 Dec state. |
 
 Linked requirements: FR-18, BR-02, BR-03, BR-06 (v2, read only), NFR-02, NFR-03, NFR-05, NFR-07.
 Depends on: F-03 (milestones), F-04 (submission), F-05 (feedback), F-06 (versions, revision requests), F-07 (`closedAt`), F-08 (grades), F-09 (`BoardCard`, `summarizeProgress()`).
@@ -248,3 +249,18 @@ Database schema and migrations, seed data, auth and session, all existing endpoi
 ## Definition of Done (F-10)
 
 Product DoD (`docs/sprints/sprint-1/dod.md`) applies. F-10 extra: the report reuses `computeMilestoneStatus()` and `summarizeProgress()` and never duplicates status or rounding rules; `supervisorId` is always taken from `req.user.id`; the endpoint is covered by an access test for every cell of the permission matrix; TDD red/green outputs are saved under `docs/evidence/F-10/`; all Sprint 1, Sprint 2, and F-09 tests still pass unchanged.
+
+## Final status (v1.0.0)
+
+Release `v1.0.0` = `main` `8dbafcc`, Cloud Run `cpms-00010-zxr`. Test run: `docs/evidence/release-v1.0.0/regression-8dbafcc.txt`
+(155 / 155 server tests, 29 / 29 Playwright, 0 failed, 0 skipped). Full matrix: `docs/traceability.md` 4.0.
+
+| AC | Verification on the final version | Result |
+|---|---|---|
+| AC-58 | TEST-U10, TEST-62 on `8dbafcc` | PASS |
+| AC-59 | TEST-U10, TEST-63 on `8dbafcc` | PASS |
+| AC-60 | TEST-64 on `8dbafcc` | PASS |
+| AC-61 | TEST-65, TEST-66 on `8dbafcc` | PASS |
+| AC-62 | TEST-E2E-10 on `8dbafcc` | PASS |
+
+No change since 0.2. PMELS test data (6 Dec) changes live report counts; r12 shows the 5 Dec state.
