@@ -21,7 +21,7 @@ independent Final UAT by the partner team PMELS (D.6).
 | F-11 Product hardening | 3 | NFR-06..NFR-08 | AC-63..AC-67 | **Accepted except AC-63**: AC-64..AC-67 PASS; **AC-63 / NFR-06 FAIL** (known limitation) | TEST-67..70, TEST-SEC-01, TEST-REG-01; TEST-NFR-06 (D.5) |
 | R-01 Persistence and delivery | 1, Lab 5 | NFR-05, NFR-08 | RS-01 | **Accepted** | Cloud SQL, deploy pipeline, RS-01 restart (A.5) |
 
-Requirement status on `v1.0.0` (full matrix in C.6): **FR-01..FR-19 all PASS**, **BR-01..BR-13 all PASS**,
+Requirement status on `v1.0.0` (full matrix in C.8): **FR-01..FR-19 all PASS**, **BR-01..BR-13 all PASS**,
 **NFR-01..NFR-05 and NFR-07..NFR-09 PASS**, **NFR-06 FAIL** (5 of 7 endpoints over the 500 ms p97.5 target with
 20 users; D3-01, D3-11, decision D-20). Acceptance criteria: 67 in total, **65 PASS**, 1 FAIL (AC-63), 1 superseded
 (AC-13, replaced by AC-49 through the approved Lab 7 change).
