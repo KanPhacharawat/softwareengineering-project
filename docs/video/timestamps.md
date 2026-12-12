@@ -3,7 +3,7 @@
 | Item | Value |
 |---|---|
 | Title | `CPMS Final Demo v1.0.0 — CPE 334 Theme 6 (Phacharawat & Chaiyaphoom)` |
-| YouTube (Unlisted) | _to be added_ |
+| YouTube (Unlisted) | https://www.youtube.com/watch?v=N6OKDgfBA_M |
 | Assessed release | `v1.0.0` (commit `8dbafcc` on `main`), Cloud Run service `cpms` |
 | Live URL | https://cpms-wpsgfzameq-as.a.run.app |
 | Repository | https://github.com/KanPhacharawat/softwareengineering-project |
