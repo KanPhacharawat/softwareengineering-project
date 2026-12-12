@@ -1,0 +1,53 @@
+# RS-01 restart persistence on v1.0.0 (FD-06 #128), 5 Dec 2026
+# Restart run by Kan in Google Cloud Shell (project cpe334-pungkung-james); output pasted by Kan, the
+# operator's Google account replaced with <Kan>. Two earlier attempts with a literal "<DATE>" placeholder
+# failed in bash before gcloud ran (no change).
+
+## Record noted before restart (s1, after r15, 2026-12-05 18:37 Bangkok)
+milestone "v1.0.0 check 2026-12-05" (team Alpha, id e0c6883e-ea71-4d49-8902-4ef525a9c17c):
+status FEEDBACK_GIVEN, "Locked after feedback", submission Version 1, feedback by Supervisor One, grade 92 / 100
+screenshot: rs01-a-before-restart.jpg
+
+## 1. Revision before restart
+$ gcloud run services describe cpms --region=asia-southeast1 --format='value(status.latestReadyRevisionName)'
+cpms-00009-l8b
+
+## 2. Restart (setting a label creates a new revision)
+$ gcloud run services update cpms --region=asia-southeast1 --update-labels=restart=2026-12-05
+OK Deploying... Done.
+  OK Creating Revision...
+  OK Routing traffic...
+Done.
+Service [cpms] revision [cpms-00010-zxr] has been deployed and is serving 100 percent of traffic.
+Service URL: https://cpms-861207197457.asia-southeast1.run.app
+
+## 3. Check
+$ gcloud run services describe cpms --region=asia-southeast1   (excerpt)
+restart:2026-12-05
+Traffic:
+  100% LATEST (currently cpms-00010-zxr)
+Last updated on 2026-12-05T11:41:02.959856Z by <Kan>:
+  Revision cpms-00010-zxr
+  restart:2026-12-05
+    Image:           asia-southeast1-docker.pkg.dev/cpe334-pungkung-james/cpms/cpms@sha256:c0777a6e75fc90a44325dce784402a0fbbc611f80dd4dc8918c7445943e0e45f
+    Memory:          2Gi
+    CPU:             4
+  Scaling:
+    Min instances:   0
+    Max instances:   2
+  SQL connections:   cpe334-pungkung-james:asia-southeast1:cpms-pg
+
+$ gcloud run revisions list --service=cpms --region=asia-southeast1 --limit=3
+REVISION: cpms-00010-zxr  ACTIVE: yes  DEPLOYED: 2026-12-05 11:40:56 UTC  DEPLOYED BY: <Kan>
+REVISION: cpms-00009-l8b  ACTIVE:      DEPLOYED: 2026-12-05 11:31:31 UTC  DEPLOYED BY: cpms-deployer@cpe334-pungkung-james.iam.gserviceaccount.com
+REVISION: cpms-00008-wlm  ACTIVE:      DEPLOYED: 2026-11-28 15:07:22 UTC  DEPLOYED BY: cpms-deployer@cpe334-pungkung-james.iam.gserviceaccount.com
+
+New revision, same image digest as the v1.0.0 deploy (no code change), 4 vCPU / 2Gi / max 2 instances confirmed.
+
+## 4. After restart
+- 18:42 Bangkok: the s1 session created before the restart was still valid (sessions are stored in Cloud SQL);
+  reload showed the same record. Screenshot rs01-b-after-restart-session-kept.jpg
+- 18:43 Bangkok (2026-12-05T11:43:53Z): s1 logged out, logged in again (password typed by the tester), opened the
+  same milestone: FEEDBACK_GIVEN, Version 1, same feedback, Grade 92 / 100. Screenshot rs01-c-after-restart-relogin.jpg
+
+Result: PASS (RS-01). Data and sessions live in Cloud SQL, not in the container.

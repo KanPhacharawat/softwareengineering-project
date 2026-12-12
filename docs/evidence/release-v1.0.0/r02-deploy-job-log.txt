@@ -1,0 +1,13 @@
+# r02 deploy job log excerpt: run 47514568109, job deploy 145657609037 (GitHub Actions, fetched via API 5 Dec 2026)
+2026-12-05T11:30:44.0608824Z 8dbafcc20eb084f011b2355d152366b11fdada84: digest: sha256:c0777a6e75fc90a44325dce784402a0fbbc611f80dd4dc8918c7445943e0e45f size: 856
+2026-12-05T11:31:27.6536946Z Execution [cpms-migrate-c4l7l] has successfully completed.
+2026-12-05T11:31:43.9186278Z Service [cpms] revision [cpms-00009-l8b] has been deployed and is serving 100 percent of traffic.
+2026-12-05T11:31:43.9190671Z Service URL: https://cpms-861207197457.asia-southeast1.run.app
+2026-12-05T11:31:49.7530609Z Service URL: https://cpms-wpsgfzameq-as.a.run.app
+2026-12-05T11:31:49.7654491Z   DEPLOYED_IMAGE: asia-southeast1-docker.pkg.dev/cpe334-pungkung-james/cpms/cpms@sha256:c0777a6e75fc90a44325dce784402a0fbbc611f80dd4dc8918c7445943e0e45f
+2026-12-05T11:31:49.7656156Z   SMOKE_EMAIL: s1@cpms.test
+2026-12-05T11:31:52.0314927Z PASS /api/health
+2026-12-05T11:31:52.0315455Z PASS /api/ready
+2026-12-05T11:31:52.0315891Z PASS /
+2026-12-05T11:31:52.0316274Z PASS login and authenticated /api/auth/me
+2026-12-05T11:31:52.0316928Z PASS logout

@@ -5,6 +5,7 @@ Version history
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-05 | Contract written before implementation |
+| Final | 2026-12-07 | Final status for release `v1.0.0` (FD-08 #130): AC results on the tag commit `8dbafcc`, see "Final status (v1.0.0)" at the end. Data and lock rule per version since F-06 0.2 (`Feedback.versionId` unique, BR-07 v2, BR-08 per version). |
 
 Linked requirements: FR-09, FR-10, BR-02, BR-03, BR-07, BR-08. Depends on: F-04.
 
@@ -42,3 +43,18 @@ Student: feedback card (author, time, text) and the notice "Locked after feedbac
 | AC-19 | A student posting feedback gets 403 and nothing is stored; supervisor Sup2, not assigned to Team Alpha, gets 404 and nothing is stored. |
 | AC-20 | An empty or whitespace-only comment gets 400; a second feedback on the same submission gets 409 `FEEDBACK_EXISTS`. |
 | AC-21 | End-to-end in the browser: Sup1 logs in and creates a milestone for Team Alpha; S1 logs in, submits work and sees it saved; Sup1 records feedback; S1 reloads and sees the feedback and the locked notice. |
+
+## Final status (v1.0.0)
+
+Release `v1.0.0` = `main` `8dbafcc`, Cloud Run `cpms-00010-zxr`. Test run: `docs/evidence/release-v1.0.0/regression-8dbafcc.txt`
+(155 / 155 server tests, 29 / 29 Playwright, 0 failed, 0 skipped). Full matrix: `docs/traceability.md` 4.0.
+
+| AC | Verification on the final version | Result |
+|---|---|---|
+| AC-17 | TEST-21 on `8dbafcc` | PASS |
+| AC-18 | TEST-24, TEST-27, TEST-U02 on `8dbafcc` | PASS |
+| AC-19 | TEST-22, TEST-23 on `8dbafcc` | PASS |
+| AC-20 | TEST-25 on `8dbafcc` | PASS |
+| AC-21 | TEST-E2E-01 on `8dbafcc` | PASS |
+
+Data and lock rule per version since F-06 0.2 (`Feedback.versionId` unique, BR-07 v2, BR-08 per version).

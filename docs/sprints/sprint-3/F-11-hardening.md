@@ -6,6 +6,7 @@ Version history
 |---|---|---|
 | 0.1 | 2026-11-27 | Initial contract: performance (NFR-06), screen states (NFR-07), failure handling, CI secret scan (NFR-08), final regression. Written before any F-11 work (D2 Part C). |
 | 0.2 | 2026-11-27 | PR #114 review (maneejames): TEST-REG-01 journey IDs corrected (Sprint 1 = TEST-E2E-01/02, Sprint 2 = TEST-E2E-06/07, Lab 7 = TEST-E2E-08, Sprint 3 = TEST-E2E-09/10); **Try again** only for network errors and 5xx (not 403/404); W1 endpoints use `:teamId`; inventory notes `MilestonesSkeleton` lacks `aria-busy`. Still before any F-11 work. |
+| Final | 2026-12-07 | Final status for release `v1.0.0` (FD-08 #130): AC results on the tag commit `8dbafcc`, see "Final status (v1.0.0)" at the end. AC-63 measured on the deployment twice and failed both times (D3-01, D3-11; D-20). The "known risk" about login in the Validation section came true; improved but not solved by #124. |
 
 Linked requirements: NFR-06, NFR-07, NFR-08, NFR-02, NFR-03, NFR-05 (regression only).
 Depends on: all features; screen-state checks for F-09 and F-10 need those screens (S3-01 #106, S3-02 #107).
@@ -166,3 +167,18 @@ Database schema, migrations and seed; all endpoints and their responses; domain 
 Product DoD applies. F-11 extra: load-test output, secret-scan run links and final regression counts are saved under
 `docs/evidence/F-11/` (and the final release folder); `docs/traceability.md` rows NFR-06, NFR-07 and NFR-08 show the
 actual result and version; no test is weakened or skipped to reach green.
+
+## Final status (v1.0.0)
+
+Release `v1.0.0` = `main` `8dbafcc`, Cloud Run `cpms-00010-zxr`. Test run: `docs/evidence/release-v1.0.0/regression-8dbafcc.txt`
+(155 / 155 server tests, 29 / 29 Playwright, 0 failed, 0 skipped). Full matrix: `docs/traceability.md` 4.0.
+
+| AC | Verification on the final version | Result |
+|---|---|---|
+| AC-63 | TEST-NFR-06 on `cpms-00010-zxr` (`docs/evidence/F-11/load-test-v1.0.0.txt`) | **FAIL** (5 of 7 endpoints over 500 ms) |
+| AC-64 | TEST-67, TEST-68 on `8dbafcc` | PASS |
+| AC-65 | TEST-69, TEST-70 on `8dbafcc` | PASS |
+| AC-66 | TEST-SEC-01 red 47367688828 / green 47367890850; gitleaks step green in deploy run 47514568109 on `8dbafcc` | PASS |
+| AC-67 | TEST-REG-01 on `8dbafcc` (`docs/evidence/release-v1.0.0/regression-8dbafcc.txt`) | PASS |
+
+AC-63 measured on the deployment twice and failed both times (D3-01, D3-11; D-20). The "known risk" about login in the Validation section came true; improved but not solved by #124.

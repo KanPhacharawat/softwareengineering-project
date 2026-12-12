@@ -47,9 +47,10 @@ Verify the end-to-end security and authentication lifecycle of CPMS:
 2. Enter the root URL directly in the browser address bar:
    `https://<app-url>/`
 3. Observe the URL and rendered page.
-4. Attempt to access a deep private route:
-   `https://<app-url>/teams/00000000-0000-4000-8000-0000000000a1`
-5. Observe the URL and rendered page.
+4. Attempt to access deep private routes:
+   * `https://<app-url>/teams/00000000-0000-4000-8000-0000000000a1`
+   * `https://<app-url>/reports`
+5. Observe the URL and rendered page (both redirect to `/login`).
 
 ### Test 6.2: Form Validation & Failed Login Error Handling
 6. On the `/login` page, click the **"Log in"** button with both fields empty.

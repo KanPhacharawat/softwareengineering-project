@@ -61,7 +61,7 @@ Verify data persistence, multi-user consistency, and backend durability:
 10. Navigate to the Team Alpha milestone URL.
 11. Inspect the submission card:
     * Verify the submission is visible with identical title, description, and link.
-    * Verify the text displays: *"Last updated by Student One at TIME"*.
+    * Verify the text displays: *"Submitted by Student One at TIME · Last updated by Student One at TIME"* (Sprint 2 F-06 p1).
 12. Click **"Log out"**.
 
 ### Part 3: Feedback Durability Across Sessions

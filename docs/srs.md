@@ -2,7 +2,7 @@
 
 Product: Course Project Management System (CPMS)
 Theme: 6, Course Project Management System
-Version: 1.3, 2026-11-29 (D2 baseline, S3-05 #110: Sprint 3 decisions D-16 to D-19, NFR-06 verification rule). Version 1.2, 2026-11-26 (Sprint 2 baseline revision, S2-09 #75). Version 1.1, 2026-11-25 (Lab 7 CR-01: BR-06 grace window). Baseline 1.0, 2026-11-05
+Version: 2.0, 2026-12-07 (final baseline for release `v1.0.0`, FD-08 #130: final status section 9, decisions D-20 and D-21; no requirement added, removed or reworded). Version 1.3, 2026-11-29 (D2 baseline, S3-05 #110: Sprint 3 decisions D-16 to D-19, NFR-06 verification rule). Version 1.2, 2026-11-26 (Sprint 2 baseline revision, S2-09 #75). Version 1.1, 2026-11-25 (Lab 7 CR-01: BR-06 grace window). Baseline 1.0, 2026-11-05
 
 | Version | Date | Change | Reason |
 |---|---|---|---|
@@ -10,6 +10,7 @@ Version: 1.3, 2026-11-29 (D2 baseline, S3-05 #110: Sprint 3 decisions D-16 to D-
 | 1.1 | 2026-11-25 | BR-06 v2: 24-hour late submission grace window, late time stored (D-10) | Lab 7 CR-01 (#82, #83), approved by the team in PR #90 |
 | 1.2 | 2026-11-26 | Sprint 2 baseline revision: BR-07, BR-08, BR-10, BR-11, BR-12, BR-13 reworded to the contracts; decisions D-11 to D-15 | F-06/F-07/F-08 contract decisions (#63, #64, #66), released in v0.2.0 (S2-09 #75) |
 | 1.3 | 2026-11-29 | Sprint 3 baseline revision: decisions D-16 to D-19 (board, report, failure handling, NFR-06 measurement); FR-17 to FR-19 and NFR-06 to NFR-08 wording unchanged | F-09/F-10/F-11 contracts (#103, #104, #105), in release candidate v0.3.0-rc.1 (S3-05 #110) |
+| 2.0 | 2026-12-07 | Final baseline: every FR, BR and NFR kept with its ID and wording; section 9 gives the final status on `v1.0.0`; D-20 (NFR-06 not met, kept as a known limitation, target unchanged) and D-21 (server-computed `canEdit`) | Final Delivery (FD-06 #128, FD-04 #126, FD-08 #130) |
 
 ## 1. Stakeholder problem and context
 
@@ -146,3 +147,20 @@ Explicit exclusions:
 | D-17 | Who sees the summary report, and how is the average computed? (F-10, FR-18) | Supervisor only: a student gets 403, a supervisor sees only assigned teams. One row per team (submitted, late, missing, feedback pending, revision requested, closed, graded, average) and an overall row whose average is weighted over all graded milestones, not an average of team averages. Read-only. | 2026-11-27 |
 | D-18 | How is NFR-06 measured? (F-11) | `npm run load-test` (autocannon, 20 connections) on the deployed candidate, GET endpoints and login only, no domain data written. Pass = p97.5 < 500 ms, 0 non-2xx, 0 errors per endpoint. A failing result is recorded as a defect, not re-defined; bcrypt cost is not lowered below NFR-01 to pass. | 2026-11-27 |
 | D-19 | What does the user see on a failure? (F-11, NFR-07) | Unexpected errors return a fixed generic 500 body with no stack or internal message. A failed data screen shows **Try again** only for a network error or a 5xx; 403 and 404 keep their message without retry. Server field errors appear under the input and are linked with `aria-describedby`. | 2026-11-27 |
+| D-20 | NFR-06 still fails on the final release (FD-06 #128). Lower the target, change the test, or keep it as a known limitation? | Keep NFR-06 and TEST-NFR-06 unchanged and report **FAIL** honestly: after the #124 fix (native bcrypt cost 10, DB pools 7 + 3, Cloud Run 4 vCPU / max 2 instances) all errors are gone but 5 of 7 endpoints still miss 500 ms. Recorded as defects D3-01 and D3-11; next step a larger Cloud SQL tier. Does not block the release. | 2026-12-05 |
+| D-21 | Who decides whether the student sees the submission form? (Lab 7 debt D-1, FD-04 #126) | The server. `GET /api/milestones/:milestoneId` returns `canEdit`, computed with the same `canChangeSubmission` rule as `POST`/`PUT` (closed, deadline with grace, feedback lock) and `false` for supervisors; the UI no longer repeats the deadline comparison. | 2026-12-04 |
+
+## 9. Final status at release `v1.0.0`
+
+Release `v1.0.0` = tag on `main` `8dbafcc`, deployed as Cloud Run revision `cpms-00010-zxr` (5 Dec 2026). Per-requirement
+results with test names and commits are in [traceability.md](traceability.md) 4.0; defects and debt in
+[change-register.md](change-register.md).
+
+| Group | Count | Final result on `v1.0.0` |
+|---|---|---|
+| Functional requirements FR-01..FR-19 | 19 | 19 PASS |
+| Business rules BR-01..BR-13 (BR-06 v2) | 13 | 13 PASS |
+| Non-functional NFR-01..NFR-05, NFR-07..NFR-09 | 8 | 8 PASS (NFR-04 Secure flag in production by configuration review) |
+| NFR-06 performance | 1 | **FAIL**: login p97.5 745 ms; milestones list 2253, milestone detail 1484, board 1995, supervisor summary 1746 ms against the 500 ms target; `/api/auth/me` 80 ms and `/api/teams` 492 ms pass (D-20, D3-01, D3-11) |
+
+No requirement was removed or moved out of scope. Approved requirement changes: BR-06 v2 grace window (Lab 7 CR-01, SRS 1.1) and the Sprint 2 rewording of BR-07, BR-08, BR-10..BR-13 to their contracts (SRS 1.2). Rows with a version (BR-06 v2, BR-07 v2) keep the earlier wording in italics.

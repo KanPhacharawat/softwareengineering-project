@@ -5,6 +5,7 @@ Version history
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-05 | Contract written before implementation |
+| Final | 2026-12-07 | Final status for release `v1.0.0` (FD-08 #130): AC results on the tag commit `8dbafcc`, see "Final status (v1.0.0)" at the end. Seed password hashes now use native `bcrypt` cost 10 (was `bcryptjs` cost 12 until v0.3.0-rc.1; D3-01 fix #124). AC-05 (cost >= 10) unchanged. |
 
 Linked requirements: FR-01, FR-02, FR-03, NFR-01, NFR-02, NFR-04. Depends on: none.
 
@@ -42,7 +43,7 @@ Visiting any page without a session redirects to `/login`.
 ## Data
 
 Tables `User` (email unique, passwordHash, role enum) and `session` (connect-pg-simple). Created in migration
-`init`. Seed creates the demo accounts with bcrypt cost 12.
+`init`. Seed creates the demo accounts with bcrypt cost 10 (native `bcrypt`; cost 12 with `bcryptjs` until v0.3.0-rc.1, changed by #124).
 
 ## Acceptance criteria
 
@@ -54,3 +55,19 @@ Tables `User` (email unique, passwordHash, role enum) and `session` (connect-pg-
 | AC-04 | Given a logged-in user, after `POST /api/auth/logout` the same cookie gets 401 on `/api/auth/me`. |
 | AC-05 | Stored `passwordHash` values are bcrypt hashes (prefix `$2`, cost >= 10) and never equal the plain password. |
 | AC-22 | In the UI, an unauthenticated visit to `/` redirects to `/login`; after Logout the user is on `/login` and going back to `/` redirects to `/login` again. |
+
+## Final status (v1.0.0)
+
+Release `v1.0.0` = `main` `8dbafcc`, Cloud Run `cpms-00010-zxr`. Test run: `docs/evidence/release-v1.0.0/regression-8dbafcc.txt`
+(155 / 155 server tests, 29 / 29 Playwright, 0 failed, 0 skipped). Full matrix: `docs/traceability.md` 4.0.
+
+| AC | Verification on the final version | Result |
+|---|---|---|
+| AC-01 | TEST-01 on `8dbafcc` | PASS |
+| AC-02 | TEST-02, TEST-03 on `8dbafcc` | PASS |
+| AC-03 | TEST-04 on `8dbafcc` | PASS |
+| AC-04 | TEST-05 on `8dbafcc` | PASS |
+| AC-05 | TEST-06 on `8dbafcc` | PASS |
+| AC-22 | TEST-E2E-02 on `8dbafcc` | PASS |
+
+Seed password hashes now use native `bcrypt` cost 10 (was `bcryptjs` cost 12 until v0.3.0-rc.1; D3-01 fix #124). AC-05 (cost >= 10) unchanged.

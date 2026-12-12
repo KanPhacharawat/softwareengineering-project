@@ -6,6 +6,7 @@ Version history
 |---|---|---|
 | 0.1 | 2026-11-22 | Initial contract: edit milestone (title, description, due date) and close milestone (FR-14, BR-13). Written before any F-07 code (D2 Part B). |
 | 0.2 | 2026-11-25 | Lab 7 CR-01 (#82, #83) notes: closed still wins inside the 24 h grace window; a due-date change never recomputes a stored `lateAt`; "past due" in AC-42 / TEST-44 means past the grace end (`dueAt + 24 h`). |
+| Final | 2026-12-07 | Final status for release `v1.0.0` (FD-08 #130): AC results on the tag commit `8dbafcc`, see "Final status (v1.0.0)" at the end. No change since 0.2. |
 
 Linked requirements: FR-14, BR-13, BR-04, BR-06, BR-02, BR-03, NFR-02, NFR-03, NFR-05, NFR-07.
 Depends on: F-03, F-04.
@@ -226,3 +227,20 @@ Auth (`routes/auth.ts`, `auth-service.ts`), session config, teams listing and de
 ## Definition of Done (F-07)
 
 Product DoD (`docs/sprints/sprint-1/dod.md`) applies. F-07 extra: every student write path (and supervisor milestone edit / revision request) locks the milestone row and checks `closedAt` on the **server** (not only hidden in UI).
+
+## Final status (v1.0.0)
+
+Release `v1.0.0` = `main` `8dbafcc`, Cloud Run `cpms-00010-zxr`. Test run: `docs/evidence/release-v1.0.0/regression-8dbafcc.txt`
+(155 / 155 server tests, 29 / 29 Playwright, 0 failed, 0 skipped). Full matrix: `docs/traceability.md` 4.0.
+
+| AC | Verification on the final version | Result |
+|---|---|---|
+| AC-36 | TEST-39 on `8dbafcc` | PASS |
+| AC-37 | TEST-40, TEST-U06 on `8dbafcc` | PASS |
+| AC-38 | TEST-41 on `8dbafcc` | PASS |
+| AC-39 | TEST-42, TEST-U06, TEST-E2E-07 on `8dbafcc` | PASS |
+| AC-40 | TEST-43 on `8dbafcc` | PASS |
+| AC-41 | TEST-E2E-04 on `8dbafcc` | PASS |
+| AC-42 | TEST-44 on `8dbafcc` | PASS |
+
+No change since 0.2.

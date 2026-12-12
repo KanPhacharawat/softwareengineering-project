@@ -6,6 +6,7 @@ Version history
 |---|---|---|
 | 1.0 | 2026-11-05 | Contract written before implementation |
 | 1.1 | 2026-11-25 | Lab 7 CR-01 (#82, #83): `MISSED` only after the 24 h grace window (BR-06 v2); `graceEndsAt` in milestone responses; `Late` badge in the list; AC-51 |
+| Final | 2026-12-07 | Final status for release `v1.0.0` (FD-08 #130): AC results on the tag commit `8dbafcc`, see "Final status (v1.0.0)" at the end. No change since 1.1. |
 
 Linked requirements: FR-05, FR-06, BR-02, BR-03, BR-04, BR-06 (v2, status only). Depends on: F-01, F-02.
 
@@ -49,3 +50,18 @@ Migration `init`.
 | AC-08 | Given Sup1 is not assigned to Team Gamma, a milestone post for Team Gamma returns 404 and nothing is stored. |
 | AC-09 | Wrong-role operations are rejected with 403: a student posting a milestone (nothing stored), and a supervisor posting a submission (F-04). |
 | AC-51 | *(Lab 7, v1.1)* Given an Alpha milestone with no submission and due `D`, the team list returns status `OPEN` with `graceEndsAt = D + 24 h` while `now < D + 24 h` (including exactly `now = D`), and `MISSED` when `now >= D + 24 h`. |
+
+## Final status (v1.0.0)
+
+Release `v1.0.0` = `main` `8dbafcc`, Cloud Run `cpms-00010-zxr`. Test run: `docs/evidence/release-v1.0.0/regression-8dbafcc.txt`
+(155 / 155 server tests, 29 / 29 Playwright, 0 failed, 0 skipped). Full matrix: `docs/traceability.md` 4.0.
+
+| AC | Verification on the final version | Result |
+|---|---|---|
+| AC-06 | TEST-07 on `8dbafcc` | PASS |
+| AC-07 | TEST-08, TEST-U01 on `8dbafcc` | PASS |
+| AC-08 | TEST-09 on `8dbafcc` | PASS |
+| AC-09 | TEST-10, TEST-20 on `8dbafcc` | PASS |
+| AC-51 | TEST-U08, TEST-54, TEST-E2E-08 on `8dbafcc` | PASS |
+
+No change since 1.1.

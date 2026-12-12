@@ -1,0 +1,180 @@
+[2026-12-06 00:10:13] UAT-01 step 2 · sup1
+> await api('GET', '/api/auth/me')
+200 {"user":{"id":"00000000-0000-4000-8000-000000000001","email":"sup1@cpms.test","name":"Supervisor One","role":"SUPERVISOR"}}
+
+[2026-12-06 00:13:12] UAT-01 step 24 · s1
+> await api('GET', '/api/milestones/ecaa45e9-b4a4-4afb-a203-7b09d3df10f8')
+200 {"milestone":{...},"team":{...},"submission":{...},"canEdit":false}
+
+[2026-12-06 00:14:15] UAT-01 step 26 · sup1
+> await api('GET', '/api/milestones/ecaa45e9-b4a4-4afb-a203-7b09d3df10f8')
+200 {"milestone":{"status":"REVISION_REQUESTED",...},"canEdit":false}
+
+[2026-12-06 00:16:30] UAT-01 step 29 · sup1
+> await api('GET', '/api/milestones/ecaa45e9-b4a4-4afb-a203-7b09d3df10f8')
+200 {"milestone":{"status":"FEEDBACK_GIVEN","closedAt":"2026-12-05T17:16:20.096Z","closedBy":{"name":"Supervisor One"}}}
+
+[2026-12-06 00:17:14] UAT-01 step 30 · s1
+> await api('GET', '/api/milestones/ecaa45e9-b4a4-4afb-a203-7b09d3df10f8')
+200 {"canEdit":false,...}
+
+[2026-12-06 00:17:43] UAT-07 step 3-4 · s1
+> await api('GET', '/api/teams/00000000-0000-4000-8000-0000000000a1/board')
+200 {"summary":{"total":11,"byStatus":{"OPEN":0,"SUBMITTED":0,"REVISION_REQUESTED":0,"FEEDBACK_GIVEN":8,"MISSED":3},"closed":2,"graded":4,"averageScore":88.8}, columns: OPEN 0, SUBMITTED 0, REVISION_REQUESTED 0, FEEDBACK_GIVEN 8 (scores 90,85,92,88), MISSED 3}
+
+[2026-12-06 00:18:10] UAT-08 step 12 · s1
+> await api('GET', '/api/reports/supervisor-summary')
+403 {"error":{"code":"FORBIDDEN","message":"You do not have permission to do this"}}
+
+[2026-12-06 00:18:10] UAT-04 step 17a · s1
+> await api('GET', '/api/reports/supervisor-summary')
+403 {"error":{"code":"FORBIDDEN","message":"You do not have permission to do this"}}
+
+[2026-12-06 00:18:11] UAT-04 step 17b · s1
+> await api('PUT', '/api/submissions/81ffdccb-ee24-45d4-abad-e53a07dc1ade/grade {score:95}')
+403 {"error":{"code":"FORBIDDEN","message":"You do not have permission to do this"}} ; follow-up GET milestone: score still 88
+
+[2026-12-06 00:19:46] UAT-02 step 8x · sup1
+> await api('POST', '/api/teams/00000000-0000-4000-8000-0000000000a1/milestones {title:'AB',dueAt:future}')
+400 {"error":{"code":"VALIDATION_ERROR","message":"Some fields are invalid","fields":{"title":"Title must be between 3 and 120 characters"}}}
+
+[2026-12-06 00:19:46] UAT-02 step 8x · sup1
+> await api('POST', '/api/teams/00000000-0000-4000-8000-0000000000a1/milestones {title:'API past-date check PMELS',dueAt:'2026-01-01T03:00:00Z'}')
+400 {"error":{"code":"VALIDATION_ERROR","message":"Some fields are invalid","fields":{"dueAt":"Due date must be in the future"}}}
+
+[2026-12-06 00:21:02] UAT-07 step 8 · sup1
+> await api('GET', '/api/teams/00000000-0000-4000-8000-0000000000a1/board')
+200 {"summary":{"total":15,"byStatus":{"OPEN":4,"SUBMITTED":0,"REVISION_REQUESTED":0,"FEEDBACK_GIVEN":8,"MISSED":3},"closed":2,"graded":4,"averageScore":88.8}}
+
+[2026-12-06 00:21:40] UAT-08 step 3 · sup1
+> await api('GET', '/api/reports/supervisor-summary')
+200 {"overall":{"teamCount":2,"milestonesTotal":15,"submitted":8,"late":1,"missing":3,"feedbackPending":0,"revisionRequested":0,"closed":2,"graded":4,"averageScore":88.8},"teams":[{"teamName":"Alpha","milestonesTotal":15,"submitted":8,"late":1,"missing":3,"feedbackPending":0,"revisionRequested":0,"closed":2,"graded":4,"averageScore":88.8},{"teamName":"Beta","milestonesTotal":0,...,"averageScore":null}]}
+
+[2026-12-06 00:23:14] UAT-02 step 14x · s1
+> await api('POST', '/api/milestones/597a48e3-c345-4be7-bde4-e0d9c5e98399/submission {title:'No'}')
+400 {"error":{"code":"VALIDATION_ERROR","fields":{"title":"Title must be between 3 and 120 characters"}}}
+
+[2026-12-06 00:23:14] UAT-02 step 15x · s1
+> await api('POST', '/api/milestones/597a48e3-c345-4be7-bde4-e0d9c5e98399/submission {link:'ftp://files.example.com/archive.tar.gz'}')
+400 {"error":{"code":"VALIDATION_ERROR","fields":{"link":"Link must be an http or https URL"}}}
+
+[2026-12-06 00:23:14] UAT-02 step 16x · s1
+> await api('POST', '/api/milestones/597a48e3-c345-4be7-bde4-e0d9c5e98399/submission {link:'my-shared-google-drive-folder'}')
+400 {"error":{"code":"VALIDATION_ERROR","fields":{"link":"Link must be a valid URL"}}}
+
+[2026-12-06 00:23:14] UAT-02 step 16x · s1
+> await api('POST', '/api/milestones/597a48e3-c345-4be7-bde4-e0d9c5e98399/submission {link:'javascript:alert(1)'}')
+400 {"error":{"code":"VALIDATION_ERROR","fields":{"link":"Link must be an http or https URL"}}} ; follow-up GET milestone: status OPEN, submission null
+
+[2026-12-06 00:23:37] UAT-02 step 19 · s1
+> await api('GET', '/api/milestones/be96376a-4964-446d-a7c3-e67c26163d95')
+200 {"milestone":{"status":"MISSED","dueAt":"2026-11-22T07:00:00.000Z","graceEndsAt":"2026-11-23T07:00:00.000Z"},"submission":null,"canEdit":false}
+
+[2026-12-06 00:23:37] UAT-02 step 19x · s1
+> await api('POST', '/api/milestones/be96376a-4964-446d-a7c3-e67c26163d95/submission')
+422 {"error":{"code":"DEADLINE_PASSED","message":"Submission deadline has passed"}} ; follow-up: still MISSED, submission null
+
+[2026-12-06 00:24:02] UAT-03 step 5x · s1
+> await api('POST', '/api/milestones/2bec96fb-3cf2-4f8c-a3b0-576a60f45801/submission')
+409 {"error":{"code":"SUBMISSION_EXISTS","message":"Submission already exists for this milestone"}}
+
+[2026-12-06 00:27:01] UAT-02 step 20 · s1
+> await api('GET', '/api/milestones/591772cc-39c9-454f-ad68-1097c46f9d4b')
+200 before submit: {"milestone":{"status":"OPEN","dueAt":"2026-12-05T17:26:00.000Z","graceEndsAt":"2026-12-06T17:26:00.000Z"},"canEdit":true} ; after submit: status SUBMITTED, submission.lateAt "2026-12-05T17:26:43.171Z"
+
+[2026-12-06 00:27:01] UAT-07 step 8 · s1
+> await api('GET', '/api/teams/00000000-0000-4000-8000-0000000000a1/board')
+200 [00:26:51 reference snapshot for the sup1 comparison] {"summary":{"total":15,"byStatus":{"OPEN":1,"SUBMITTED":3,"REVISION_REQUESTED":0,"FEEDBACK_GIVEN":8,"MISSED":3},"closed":2,"graded":4,"averageScore":88.8}} columns OPEN:597a48e3 | SUBMITTED:591772cc(Late),2bec96fb,6bfef431 | FEEDBACK_GIVEN:d6759f19,97c2f1be,ca6100ad,248d720b(Late),a4c9742a(90,Closed),e39948dc(85),e0c6883e(92),ecaa45e9(88,Closed) | MISSED:3b8d54f8,3c568f45,be96376a
+
+[2026-12-06 00:28:10] UAT-03 step 13 · s2
+> await api('GET', '/api/milestones/2bec96fb-3cf2-4f8c-a3b0-576a60f45801')
+200 {"submission":{"title":"UAT-03 Final Team Revision by S2","link":"https://github.com/example/alpha/final-v1","createdBy":{"name":"Student One"},"submittedBy":{"name":"Student Two"},"submittedAt":"2026-12-05T17:23:52.361Z","updatedAt":"2026-12-05T17:27:45.991Z","currentVersion":1}}
+
+[2026-12-06 00:29:14] UAT-04 step 4 · s3
+> await api('GET', '/api/teams/00000000-0000-4000-8000-0000000000a1')
+404 {"error":{"code":"NOT_FOUND","message":"Not found or you do not have access"}}
+
+[2026-12-06 00:29:40] UAT-04 step 6 · s3
+> await api('GET', '/api/milestones/ecaa45e9-b4a4-4afb-a203-7b09d3df10f8')
+404 {"error":{"code":"NOT_FOUND","message":"Not found or you do not have access"}}
+
+[2026-12-06 00:29:40] UAT-07/UAT-04 step 11/18 · s3
+> await api('GET', '/api/teams/00000000-0000-4000-8000-0000000000a1/board')
+404 {"error":{"code":"NOT_FOUND","message":"Not found or you do not have access"}}
+
+[2026-12-06 00:29:56] UAT-04 step 7x · s3
+> await api('POST', '/api/teams/00000000-0000-4000-8000-0000000000b1/milestones {title:'Student-created milestone attempt'}')
+403 {"error":{"code":"FORBIDDEN","message":"You do not have permission to do this"}} ; follow-up: not in Beta milestone list
+
+[2026-12-06 00:30:57] UAT-07 step 8 · sup1
+> await api('GET', '/api/teams/00000000-0000-4000-8000-0000000000a1/board')
+200 [00:30] identical to the s1 snapshot at 00:26:51: same summary {"total":15,"byStatus":{"OPEN":1,"SUBMITTED":3,"REVISION_REQUESTED":0,"FEEDBACK_GIVEN":8,"MISSED":3},"closed":2,"graded":4,"averageScore":88.8} and same card ids per column with the same scores/Late/Closed flags
+
+[2026-12-06 00:30:58] UAT-02 step 20 · sup1
+> await api('GET', '/api/milestones/591772cc-39c9-454f-ad68-1097c46f9d4b')
+200 {"milestone":{"status":"SUBMITTED"},"canEdit":false}
+
+[2026-12-06 00:31:27] UAT-03 step 21x · sup1
+> await api('POST', '/api/submissions/1e1d9fff-77d3-449d-b105-cff4df3f20b0/feedback {comment:'Second feedback attempt'}')
+409 {"error":{"code":"FEEDBACK_EXISTS","message":"Feedback already exists for this submission"}} ; follow-up: comment unchanged
+
+[2026-12-06 00:32:31] UAT-08 step 3x · sup1
+> await api('PUT', '/api/submissions/63a235ff-f5bf-4f95-a395-34df7ae97e08/grade {score:101} / {score:-1} / {score:87.5}')
+400 {"error":{"code":"VALIDATION_ERROR","fields":{"score":"Score must be a whole number from 0 to 100"}}} (all three); grade stayed null
+
+[2026-12-06 00:32:31] UAT-08 step 3 · sup1
+> await api('GET', '/api/reports/supervisor-summary')
+200 {"overall":{"teamCount":2,"milestonesTotal":16,"submitted":12,"late":2,"missing":3,"feedbackPending":1,"revisionRequested":0,"closed":2,"graded":5,"averageScore":83},"teams":[Alpha 15/11/fp1/late2/miss3/graded4/88.8, Beta 1/1/0/0/0/1/60]}
+
+[2026-12-06 00:33:52] UAT-05 step 20 · s1
+> await api('GET', '/api/milestones/6bfef431-1fb9-438f-9951-72fa6d2b08d6')
+200 {"milestone":{"status":"FEEDBACK_GIVEN"},"canEdit":false}
+
+[2026-12-06 00:34:12] UAT-03 step 24 · s1
+> await api('GET', '/api/milestones/2bec96fb-3cf2-4f8c-a3b0-576a60f45801')
+200 {"milestone":{"status":"FEEDBACK_GIVEN"},"canEdit":false}
+
+[2026-12-06 00:34:12] UAT-03 step 24x · s1
+> await api('PUT', '/api/milestones/2bec96fb-3cf2-4f8c-a3b0-576a60f45801/submission {title:'Edit after feedback attempt'}')
+409 {"error":{"code":"SUBMISSION_LOCKED","message":"Submission is locked after feedback"}} ; follow-up: title unchanged
+
+[2026-12-06 00:35:04] UAT-03 step 24 · s2
+> await api('GET + PUT', '/api/milestones/2bec96fb-3cf2-4f8c-a3b0-576a60f45801(/submission)')
+200/409 GET canEdit=false ; PUT {"error":{"code":"SUBMISSION_LOCKED","message":"Submission is locked after feedback"}} ; title unchanged
+
+[2026-12-06 00:35:57] UAT-04/UAT-07 step 12-14/13 · sup2
+> await api('GET', '/api/teams/00000000-0000-4000-8000-0000000000a1')
+404 {"error":{"code":"NOT_FOUND","message":"Not found or you do not have access"}}
+
+[2026-12-06 00:35:57] UAT-04/UAT-07 step 12-14/13 · sup2
+> await api('GET', '/api/milestones/ecaa45e9-b4a4-4afb-a203-7b09d3df10f8')
+404 {"error":{"code":"NOT_FOUND","message":"Not found or you do not have access"}}
+
+[2026-12-06 00:35:58] UAT-04/UAT-07 step 12-14/13 · sup2
+> await api('GET', '/api/teams/00000000-0000-4000-8000-0000000000a1/board')
+404 {"error":{"code":"NOT_FOUND","message":"Not found or you do not have access"}}
+
+[2026-12-06 00:36:41] UAT-04 step 16x · sup2
+> await api('POST', '/api/milestones/f5396766-f98c-46f5-81cd-968f36eb2f57/submission')
+403 {"error":{"code":"FORBIDDEN","message":"You do not have permission to do this"}} ; follow-up: submission null
+
+[2026-12-06 00:36:41] UAT-08 step 7 · sup2
+> await api('GET', '/api/reports/supervisor-summary')
+200 {"overall":{"teamCount":1,"milestonesTotal":2,"submitted":0,"late":0,"missing":1,"feedbackPending":0,"revisionRequested":0,"closed":0,"graded":0,"averageScore":null},"teams":[{"teamName":"Gamma",...}]}
+
+[2026-12-06 00:37:26] UAT-06 step 1 · (signed out)
+> await api('GET', '/api/auth/me')
+401 {"error":{"code":"UNAUTHENTICATED","message":"Please log in to continue"}}
+
+[2026-12-06 00:39:31] UAT-06 step 15 · s1
+> await api('GET', '/api/auth/me')
+200 {"user":{"id":"00000000-0000-4000-8000-000000000011","email":"s1@cpms.test","name":"Student One","role":"STUDENT"}}
+
+[2026-12-06 00:40:00] UAT-06 step 17 · (signed out)
+> await api('GET', '/api/auth/me')
+401 {"error":{"code":"UNAUTHENTICATED","message":"Please log in to continue"}}
+
+[2026-12-06 00:40:00] UAT-06 step 19-20 · (signed out)
+> await api('GET', '/api/teams/<alpha> ; /api/milestones/ecaa45e9-…')
+401 both 401 UNAUTHENTICATED
+
