@@ -35,7 +35,7 @@
 | Both students present together | 0:03–0:22, 2:14–2:48, camera inset throughout | same room, same frame |
 | Deployed version identified | 0:22–0:33 | GitHub Release `v1.0.0` (`8dbafcc`), Cloud Run console, live URL |
 | Major workflows across 3 sprints | 0:33–1:35 | F-03/F-04/F-05, F-06/F-08, F-09/F-10 |
-| Important business rule | 0:50 (BR-07 lock), 1:35–1:44 (BR-06 grace window, "Submitted late at") | |
+| Important business rule | 0:50, 1:35–1:44 | BR-07 lock, BR-06 grace window ("Submitted late at") |
 | Rejected / failure case | 1:44–2:03 | API `422 DEADLINE_PASSED`, `403 FORBIDDEN`, `404 NOT_FOUND` from the student's session |
 | Persisted result | 2:03–2:14 | log out, log in, versions 1–2, feedback and grade 88 still shown |
 | Completion and known limitations | 2:14–2:48 | F-01..F-11 complete; NFR-06 load test FAIL 5/7 (D3-01, D3-11) |
